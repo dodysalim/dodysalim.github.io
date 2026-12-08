@@ -45,3 +45,6 @@ python -m pytest projects/healthpredict/tests -q -o pythonpath=projects/healthpr
 - [ConversaAI](https://github.com/dodysalim/ConversaAI-NLP-Support-Analytics): team NLP project.
 
 HealthPredict's original data are not included. Some Power BI source files are not present; their project pages describe that scope. Team attribution and evaluation limitations are preserved.
+
+
+**KrioMetrics HTML:** [English](https://dodysalim.github.io/refrigerant-gas-dashboard/web/?ui=en) · [Español](https://dodysalim.github.io/refrigerant-gas-dashboard/web/?ui=es) · [Source](https://github.com/dodysalim/refrigerant-gas-dashboard). Includes 55 entries, P-T calculator, comparator, cycle and star schema.
