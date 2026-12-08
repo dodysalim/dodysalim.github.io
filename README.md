@@ -1,8 +1,10 @@
+<p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
+
 # Portafolio · Dody Dueñas Remache
 
 **Analista de Datos / Data Scientist junior · Guayaquil, Ecuador · Remoto LatAm**
 
-[Ver portafolio](https://dodysalim.github.io/) · [GitHub](https://github.com/dodysalim) · [LinkedIn](https://www.linkedin.com/in/dody-dueñas-remache-079164296/)
+[Ver portafolio](https://dodysalim.github.io/) · [GitHub](https://github.com/dodysalim) · [LinkedIn](https://www.linkedin.com/in/dody-duenas/)
 
 Sitio estático con 13 proyectos (5 Henry, 4 No Country y 4 personales) de Henry, No Country y proyectos personales. Incluye búsqueda por nombre o tecnología, filtros por origen, español/inglés, enlaces Power BI y análisis interactivo de agregados bancarios.
 
