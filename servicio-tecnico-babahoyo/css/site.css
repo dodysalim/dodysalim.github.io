@@ -201,3 +201,8 @@ footer { background: #061f27; color: white; padding: 32px 0 78px; }
 .contact-details dt { font-size: .9rem; font-weight: 750; color: var(--ink); line-height: 1.4; margin-bottom: 4px; }
 .contact-details dd { margin: 0; min-width: 0; font-size: 1rem; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
 .contact-details a { color: #116a5b; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Four balanced service cards and data portfolio. */
+@media(min-width: 781px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.service img{aspect-ratio:2/1;}.service h3{min-height:0;}}
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.portfolio-grid article{min-width:0;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.5vw,28px);background:var(--cream)}.portfolio-grid a{margin-top:auto;color:#116a5b;font-weight:750;overflow-wrap:anywhere}.portfolio-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.contact-details>div{display:block;overflow-wrap:anywhere}.contact-details dt,.contact-details dd{display:block;width:auto;max-width:100%;position:static;white-space:normal}.contact-layout>*{min-width:0}.contact{padding-bottom:100px}.floating{max-width:calc(100% - 32px)}
+@media(max-width:780px){.portfolio-grid{grid-template-columns:1fr}.portfolio-actions .btn{width:100%}.nav nav{justify-content:center}.nav nav a{white-space:normal}}
