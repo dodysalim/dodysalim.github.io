@@ -1,0 +1,66 @@
+name: Publish GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare exact tracked static files
+        shell: bash
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/pages-site"
+          mkdir -p "$site"
+          git archive --format=tar HEAD | tar -xf - -C "$site"
+          rm -rf "$site/.github"
+          test -f "$site/index.html"
+          test -f "$site/servicio-tecnico-babahoyo/index.html"
+          test -f "$site/servicio-tecnico-babahoyo/googlebd3089314bcedced.html"
+          grep -Fq 'id="portafolio"' "$site/servicio-tecnico-babahoyo/index.html"
+          grep -Fq 'google-site-verification' "$site/servicio-tecnico-babahoyo/index.html"
+          grep -Fq 'Análisis e ingeniería de datos' "$site/servicio-tecnico-babahoyo/index.html"
+          git rev-parse HEAD > "$site/servicio-tecnico-babahoyo/version.txt"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy exact static artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Check public release and Google proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://dodysalim.github.io/servicio-tecnico-babahoyo"
+          for attempt in $(seq 1 12); do
+            version="$(curl -fsSL --max-time 15 "$base/version.txt?v=$GITHUB_SHA" || true)"
+            if [ "$version" = "$GITHUB_SHA" ] &&
+              curl -fsSL --max-time 15 "$base/?v=$GITHUB_SHA" | grep -Fq 'id="portafolio"' &&
+              curl -fsSL --max-time 15 "$base/googlebd3089314bcedced.html" | grep -Fq 'google-site-verification: googlebd3089314bcedced.html'; then
+              echo 'Public site and Google verification match the deployed release.'
+              exit 0
+            fi
+            echo "Public release not yet visible (attempt $attempt)"
+            sleep 10
+          done
+          echo '::error::GitHub Pages reports deployment but public content did not match the expected commit.'
+          exit 1
