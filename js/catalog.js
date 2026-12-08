@@ -26,7 +26,7 @@ export function prepareProjects(list = projects) {
   list.forEach(p => {
     if (noCountryCredits[p.url]) Object.assign(p, noCountryCredits[p.url]);
     const [asset, order] = projectPresentation[p.url];
-    p.cover = `assets/project-covers/${asset}.webp`;
+    p.cover = `assets/project-covers/${asset}.${p.url === "campus-de-estudio" ? "svg" : "webp"}`;
     p.order = order;
   });
   return list.sort((a, b) => GROUP_ORDER[origin(a)] - GROUP_ORDER[origin(b)] || a.order - b.order);
