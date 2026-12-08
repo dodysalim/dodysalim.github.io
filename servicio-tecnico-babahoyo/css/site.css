@@ -194,3 +194,10 @@ footer { background: #061f27; color: white; padding: 32px 0 78px; }
   .steps { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Contact information: labels and values always stack, never overlap. */
+.contact-details { display: grid; gap: 14px; margin: 24px 0; padding: 0; }
+.contact-details > div { min-width: 0; padding: 0 0 13px 15px; border-left: 3px solid #a8d5c9; border-bottom: 1px solid var(--line); }
+.contact-details dt { font-size: .9rem; font-weight: 750; color: var(--ink); line-height: 1.4; margin-bottom: 4px; }
+.contact-details dd { margin: 0; min-width: 0; font-size: 1rem; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+.contact-details a { color: #116a5b; text-decoration: underline; text-underline-offset: 3px; }
