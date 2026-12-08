@@ -13,9 +13,18 @@ test('prepareProjects ordena Henry → No Country → Personales y asigna crédi
   const list = prepareProjects(structuredClone(projects));
   const groups = list.map(origin);
   assert.deepEqual(groups, [...groups].sort((a, b) => ['henry', 'nocountry', 'personal'].indexOf(a) - ['henry', 'nocountry', 'personal'].indexOf(b)));
-  assert.equal(list.length, 13);
-  assert.ok(list.every(p => p.cover.endsWith('.webp')));
+  assert.equal(list.length, 14);
+  assert.ok(list.every(p => p.cover.endsWith(p.url === 'campus-de-estudio' ? '.svg' : '.webp')));
   assert.ok(list.find(p => p.name === 'ConversaAI').team.length === 4);
+});
+
+test('Campus Virtual tiene portada, enlaces y categoría personal', () => {
+  const campus = prepareProjects(structuredClone(projects)).find(p => p.url === 'campus-de-estudio');
+  assert.ok(campus);
+  assert.equal(origin(campus), 'personal');
+  assert.equal(campus.cover, 'assets/project-covers/campus.svg');
+  assert.equal(repoUrl(campus), 'https://github.com/dodysalim/campus-de-estudio');
+  assert.ok(campus.components.some(c => c.url === 'https://dodysalim.github.io/campus-de-estudio/'));
 });
 
 test('enlaces a repositorios locales y externos', () => {
