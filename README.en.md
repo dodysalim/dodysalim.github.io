@@ -4,7 +4,7 @@
 
 ---
 
-**Junior Data Analyst / Data Scientist · Guayaquil, Ecuador · Remote LATAM**
+**Junior Data Scientist · Data Analytics · Guayaquil, Ecuador · Remote LATAM**
 
 [Live portfolio](https://dodysalim.github.io/) · [GitHub profile](https://github.com/dodysalim) · [LinkedIn](https://www.linkedin.com/in/dody-duenas/)
 

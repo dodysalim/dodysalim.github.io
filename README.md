@@ -2,7 +2,7 @@
 
 # Portafolio · Dody Dueñas Remache
 
-**Analista de Datos / Data Scientist junior · Guayaquil, Ecuador · Remoto LatAm**
+**Data Scientist Jr. · Análisis de Datos · Guayaquil, Ecuador · Remoto LatAm**
 
 [Ver portafolio](https://dodysalim.github.io/) · [GitHub](https://github.com/dodysalim) · [LinkedIn](https://www.linkedin.com/in/dody-duenas/)
 
