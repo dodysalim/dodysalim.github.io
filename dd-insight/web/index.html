@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DD Insight · ciencia de datos automática</title>
+<meta name="claude:search" content="Herramienta web de ciencia de datos automática: subes un CSV, Excel o JSON y en el navegador perfila las columnas, limpia los datos, hace el análisis exploratorio con gráficos y correlaciones, entrena modelos de clasificación o regresión y genera un informe HTML descargable. Fondo azul noche con amarillo y turquesa, monograma DD. Parecido a un AutoML o a un generador de informes de perfilado de datos.">
+<meta name="theme-color" content="#0b1433">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800;900&family=Red+Hat+Text:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#0e1a44;--pn:#121f4d;--pn2:#16245a;--ln:#26347a;--ink:#f3f5ff;--soft:#b9c1e6;--mute:#8d97c7;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--r:16px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;font-weight:800}
+h1{font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:18px}
+p{margin:0}
+a{color:var(--teal)}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em}
+code{overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+button,.btn,select{font:600 16px/1 "Red Hat Text",system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;cursor:pointer;color:var(--bg);background:var(--yel);padding:0 18px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost,button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ln)}
+.btn.ghost:hover,button.ghost:hover{border-color:var(--teal)}
+button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible+span,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+select{background:var(--pn2);color:var(--ink);border:1.5px solid var(--ln);padding:0 12px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,20,51,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none;flex:none}
+.brand svg{width:36px;height:36px}
+.brand small{font:500 13px "Red Hat Text";color:var(--mute)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav a{flex:none;color:var(--soft);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.nav a:hover{background:var(--pn);color:var(--ink)}
+/* portada */
+.hero{padding:clamp(32px,6vw,72px) 0 clamp(36px,5vw,64px);background:radial-gradient(ellipse at 85% 20%,rgba(59,79,216,.35),transparent 55%),var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:18px;color:var(--soft);margin:18px 0 26px;max-width:34em}
+.hero h1 em{font-style:normal;color:var(--yel)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.drop{margin-top:22px;border:2px dashed var(--ln);border-radius:var(--r);padding:22px;text-align:center;color:var(--soft);transition:.2s}
+.drop.on{border-color:var(--yel);background:rgba(247,228,99,.06);color:var(--ink)}
+.priv{display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--mute);font-size:14px}
+.priv i{width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none;box-shadow:0 0 0 4px rgba(79,193,198,.2)}
+.art{background:var(--pn);border:1px solid var(--ln);border-radius:24px;padding:clamp(14px,2vw,22px)}
+.art svg{width:100%;height:auto;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.flow span{background:var(--pn2);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--soft)}
+.flow span b{color:var(--yel);font-weight:700}
+.feat{background:var(--bg2);border-block:1px solid var(--ln);padding:34px 0}
+.feat .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.feat h3{color:var(--yel);margin-bottom:6px}
+.feat p{color:var(--soft);font-size:15px}
+/* aplicación */
+section.s{padding:clamp(34px,5vw,56px) 0;border-bottom:1px solid var(--ln)}
+section.s:nth-of-type(even){background:var(--bg2)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:22px}
+.sh p{color:var(--soft);max-width:44em;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:4px 0 24px}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:16px 18px}
+.kpi b{display:block;font:900 clamp(26px,3vw,38px)/1.05 "Red Hat Display",sans-serif}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.hi{background:var(--yel);color:var(--bg);border-color:var(--yel)}
+.kpi.hi span{color:#3a3a1a}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:18px}
+.card h3{margin-bottom:10px}
+.card .sub{color:var(--mute);font-size:14px;margin:-6px 0 10px}
+.find{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.find li{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px 14px 46px;position:relative;color:var(--soft)}
+.find li b{color:var(--ink)}
+.find li::before{content:"";position:absolute;left:16px;top:18px;width:14px;height:14px;border-radius:4px;background:var(--teal)}
+.find li.w::before{background:var(--yel)}
+.find li.r::before{background:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pn2);border:1px solid var(--ln);white-space:nowrap}
+.t-num{color:var(--teal)}.t-cat{color:var(--yel)}.t-fecha{color:#9fb0ff}.t-id,.t-texto,.t-const{color:var(--mute)}
+.meter{height:8px;border-radius:9px;background:var(--pn2);overflow:hidden;min-width:60px}
+.meter i{display:block;height:100%;background:var(--red)}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+.bt{height:14px;background:var(--pn2);border-radius:6px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:6px}
+.br b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+svg.ch{width:100%;height:auto;display:block;overflow:visible}
+svg .ax{fill:var(--mute);font:11px "Red Hat Text",sans-serif}
+svg .lb{fill:var(--soft);font:12px "Red Hat Text",sans-serif}
+.small{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.small .card h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.small .card h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat{color:var(--mute);font-size:13px;margin:-2px 0 10px}
+.heat{display:grid;gap:3px;font-size:12px}
+.heat div{display:flex;align-items:center;justify-content:center;min-height:34px;border-radius:5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.heat .hl{justify-content:flex-start;color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:6px}
+.heat .hc{color:var(--soft);writing-mode:vertical-rl;transform:rotate(180deg);min-height:90px;justify-content:flex-start;overflow:hidden;white-space:nowrap}
+.sug{display:grid;gap:10px}
+.sug label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;cursor:pointer}
+.sug input{width:22px;height:22px;accent-color:var(--yel);margin:2px 0 0}
+.sug small{display:block;color:var(--mute);font-size:14px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{padding:10px 14px;border-left:3px solid var(--teal);background:var(--pn);border-radius:0 10px 10px 0;color:var(--soft)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--pn2);border:1px solid var(--ln);padding:6px 12px;border-radius:999px;font-size:14px;color:var(--soft)}
+.pill b{color:var(--yel)}
+.best{outline:2px solid var(--yel)}
+.mt td.best{outline:none;color:var(--yel);font-weight:700}
+.cm td{text-align:center;font-weight:600}
+.code{background:#070e26;border:1px solid var(--ln);border-radius:14px;padding:16px;font:14px/1.6 "Red Hat Mono",monospace;color:#d6dcff;max-height:420px;white-space:pre}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dl .card p{color:var(--soft);font-size:15px;margin:6px 0 14px}
+.note{color:var(--mute);font-size:14px;margin-top:10px}
+.msg{min-height:1.5em;color:var(--teal);font-size:14px;margin-top:10px}
+.err{color:#ff9a87}
+#over{position:fixed;inset:0;z-index:50;background:rgba(7,14,38,.86);display:none;align-items:center;justify-content:center;padding:20px}
+#over.on{display:flex}
+#over .box{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:26px;width:min(440px,100%)}
+#over .bar{height:10px;background:var(--pn2);border-radius:9px;overflow:hidden;margin:16px 0 8px}
+#over .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--yel));transition:width .25s}
+#over p{color:var(--soft)}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.hide{display:none!important}
+body.report .nav,body.report .noprint{display:none!important}
+@media(max-width:960px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.feat .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3,.dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.feat .wrap{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.br{grid-template-columns:minmax(0,7em) minmax(0,1fr) 4.2em}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.top,.noprint,#over{display:none!important}body{background:#fff;color:#111}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="#inicio" aria-label="DD Insight, inicio">
+   <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#16245a"/><path d="M9 11h9.5a13 13 0 0 1 0 26H9z" fill="#f7e463"/><path d="M20.5 13.2h6.3a10.8 10.8 0 0 1 0 21.6h-6.3z" fill="none" stroke="#4fc1c6" stroke-width="3.4"/></svg>
+   <span>DD Insight <small>ciencia de datos automática</small></span>
+  </a>
+  <nav class="nav hide" id="nav" aria-label="Secciones">
+   <a href="#resumen">Resumen</a><a href="#perfil">Perfil</a><a href="#limpieza">Limpieza</a><a href="#exploracion">Exploración</a><a href="#objetivo">Objetivo</a><a href="#modelo">Modelo</a><a href="#informe">Informe</a>
+  </nav>
+ </div>
+</header>
+
+<section class="hero" id="inicio">
+ <div class="wrap">
+  <div>
+   <h1>Sube tus datos. Recibe el <em>proyecto completo</em>.</h1>
+   <p class="lead">Perfil de columnas, limpieza, análisis exploratorio, correlaciones, un modelo de clasificación o regresión con sus métricas y un informe listo para entregar. Todo en segundos, con un solo archivo.</p>
+   <div class="acts">
+    <label class="btn" for="file">Elegir archivo</label>
+    <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json" hidden>
+    <button class="ghost" id="demo" type="button">Probar con datos de ejemplo</button>
+   </div>
+   <div class="drop" id="drop">Arrastra aquí un CSV, Excel (.xlsx) o JSON</div>
+   <p class="priv"><i></i>Tus datos no salen de tu navegador: no se envían a ningún servidor.</p>
+   <p class="msg err" id="lerr" role="alert"></p>
+  </div>
+  <div class="art" aria-hidden="true">
+   <svg viewBox="0 0 560 360">
+    <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#4fc1c6"/><stop offset="1" stop-color="#f7e463"/></linearGradient></defs>
+    <rect x="10" y="22" width="180" height="250" rx="14" fill="#0e1a44" stroke="#26347a"/>
+    <rect x="10" y="22" width="180" height="34" rx="14" fill="#f7e463"/><rect x="10" y="42" width="180" height="14" fill="#f7e463"/>
+    <g fill="#26347a"><rect x="24" y="72" width="44" height="10" rx="3"/><rect x="78" y="72" width="44" height="10" rx="3"/><rect x="132" y="72" width="44" height="10" rx="3"/>
+    <rect x="24" y="96" width="44" height="10" rx="3"/><rect x="78" y="96" width="44" height="10" rx="3"/><rect x="132" y="96" width="44" height="10" rx="3" fill="#e8452c"/>
+    <rect x="24" y="120" width="44" height="10" rx="3"/><rect x="78" y="120" width="44" height="10" rx="3"/><rect x="132" y="120" width="44" height="10" rx="3"/>
+    <rect x="24" y="144" width="44" height="10" rx="3"/><rect x="78" y="144" width="44" height="10" rx="3" fill="#e8452c"/><rect x="132" y="144" width="44" height="10" rx="3"/>
+    <rect x="24" y="168" width="44" height="10" rx="3"/><rect x="78" y="168" width="44" height="10" rx="3"/><rect x="132" y="168" width="44" height="10" rx="3"/>
+    <rect x="24" y="192" width="44" height="10" rx="3"/><rect x="78" y="192" width="44" height="10" rx="3"/><rect x="132" y="192" width="44" height="10" rx="3"/>
+    <rect x="24" y="216" width="44" height="10" rx="3"/><rect x="78" y="216" width="44" height="10" rx="3"/><rect x="132" y="216" width="44" height="10" rx="3"/>
+    <rect x="24" y="240" width="44" height="10" rx="3"/><rect x="78" y="240" width="44" height="10" rx="3"/><rect x="132" y="240" width="44" height="10" rx="3"/></g>
+    <text x="100" y="45" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="15" fill="#0b1433">datos.csv</text>
+    <path d="M198 150 C 230 150, 236 98, 268 98" fill="none" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M198 150 C 230 150, 236 228, 268 228" fill="none" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="272" y="22" width="278" height="150" rx="14" fill="#0e1a44" stroke="#26347a"/>
+    <text x="290" y="48" font-family="Red Hat Text" font-weight="600" font-size="13" fill="#b9c1e6">Distribución y correlación</text>
+    <g fill="#4fc1c6"><rect x="292" y="120" width="18" height="36" rx="3"/><rect x="314" y="96" width="18" height="60" rx="3"/><rect x="336" y="70" width="18" height="86" rx="3"/><rect x="358" y="84" width="18" height="72" rx="3"/><rect x="380" y="108" width="18" height="48" rx="3"/><rect x="402" y="130" width="18" height="26" rx="3"/></g>
+    <g><rect x="440" y="62" width="30" height="30" rx="4" fill="#4fc1c6"/><rect x="474" y="62" width="30" height="30" rx="4" fill="#3b4fd8"/><rect x="508" y="62" width="30" height="30" rx="4" fill="#e8452c" opacity=".7"/>
+    <rect x="440" y="96" width="30" height="30" rx="4" fill="#3b4fd8"/><rect x="474" y="96" width="30" height="30" rx="4" fill="#4fc1c6"/><rect x="508" y="96" width="30" height="30" rx="4" fill="#26347a"/>
+    <rect x="440" y="130" width="30" height="30" rx="4" fill="#e8452c" opacity=".7"/><rect x="474" y="130" width="30" height="30" rx="4" fill="#26347a"/><rect x="508" y="130" width="30" height="30" rx="4" fill="#4fc1c6"/></g>
+    <rect x="272" y="184" width="278" height="150" rx="14" fill="#0e1a44" stroke="#26347a"/>
+    <text x="290" y="210" font-family="Red Hat Text" font-weight="600" font-size="13" fill="#b9c1e6">Modelo · curva ROC</text>
+    <path d="M292 318 L 400 222" stroke="#26347a" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M292 318 C 300 250, 330 232, 400 222" fill="none" stroke="#f7e463" stroke-width="4" stroke-linecap="round"/>
+    <text x="420" y="262" font-family="Red Hat Display" font-weight="900" font-size="38" fill="#f7e463">0,87</text>
+    <text x="422" y="284" font-family="Red Hat Text" font-size="13" fill="#8d97c7">AUC en prueba</text>
+    <rect x="10" y="290" width="180" height="44" rx="12" fill="#3b4fd8"/>
+    <text x="100" y="317" text-anchor="middle" font-family="Red Hat Text" font-weight="700" font-size="14" fill="#f3f5ff">Informe HTML listo</text>
+   </svg>
+   <div class="flow"><span><b>1</b> Perfil</span><span><b>2</b> Limpieza</span><span><b>3</b> Exploración</span><span><b>4</b> Modelo</span><span><b>5</b> Informe</span></div>
+  </div>
+ </div>
+</section>
+
+<div class="feat" id="feat">
+ <div class="wrap">
+  <div><h3>Perfil automático</h3><p>Detecta tipos, vacíos, duplicados, atípicos y columnas que no aportan, y le pone una nota de calidad a tus datos.</p></div>
+  <div><h3>Limpieza explicada</h3><p>Propone cada arreglo con su razón. Tú decides qué aplicar y descargas el archivo limpio.</p></div>
+  <div><h3>Modelo base honesto</h3><p>Compara una referencia, un modelo lineal y un bosque aleatorio en datos de prueba que el modelo nunca vio.</p></div>
+  <div><h3>Informe y código</h3><p>Descarga el informe en HTML y un script de Python con pandas y scikit-learn para reproducirlo.</p></div>
+ </div>
+</div>
+
+<main id="app" class="hide">
+ <section class="s" id="resumen"><div class="wrap" id="r-resumen"></div></section>
+ <section class="s" id="perfil"><div class="wrap" id="r-perfil"></div></section>
+ <section class="s" id="limpieza"><div class="wrap" id="r-limpieza"></div></section>
+ <section class="s" id="exploracion"><div class="wrap" id="r-explora"></div></section>
+ <section class="s" id="objetivo"><div class="wrap" id="r-objetivo"></div></section>
+ <section class="s" id="modelo"><div class="wrap" id="r-modelo"></div></section>
+ <section class="s" id="informe"><div class="wrap" id="r-informe"></div></section>
+</main>
+
+<footer><div class="wrap"><span>DD Insight · hecho por dodysalim</span><span>Los resultados son un punto de partida: revisa los supuestos antes de decidir con ellos.</span></div></footer>
+
+<div id="over" role="status" aria-live="polite"><div class="box"><h3 id="ov-t">Analizando tus datos</h3><div class="bar"><i id="ov-b"></i></div><p id="ov-p">Preparando…</p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+/* ============ utilidades ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF={};const nf=d=>NF[d]||(NF[d]=new Intl.NumberFormat('es-EC',{maximumFractionDigits:d}));
+function fmt(x,d=2){if(x==null||!isFinite(x))return '—';const a=Math.abs(x);if(a>=1e9)return nf(2).format(x/1e9)+' mil M';if(a>=1e6)return nf(2).format(x/1e6)+' M';return nf(a>=1000?0:a>=100?1:d).format(x)}
+const pct=(x,d=1)=>x==null||!isFinite(x)?'—':nf(d).format(x*100)+' %';
+const C={pn2:'#16245a',ln:'#26347a',ink:'#f3f5ff',soft:'#b9c1e6',mute:'#8d97c7',blue:'#3b4fd8',teal:'#4fc1c6',yel:'#f7e463',red:'#e8452c'};
+const tick=()=>new Promise(r=>setTimeout(r,16));
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function randn(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const TIPOS={num:'Numérica',cat:'Categórica',fecha:'Fecha',id:'Identificador',texto:'Texto libre',const:'Constante'};
+
+/* ============ datos de ejemplo (sintéticos) ============ */
+function sampleData(){
+ const r=rng(7),pick=(a,w)=>{let x=r(),s=0;for(let i=0;i<a.length;i++){s+=w[i];if(x<s)return a[i]}return a[a.length-1]};
+ const cols=['id_cliente','fecha_solicitud','edad','provincia','estado_civil','tipo_vivienda','canal','ingreso_mensual','antiguedad_laboral_anios','monto_prestamo','plazo_meses','puntaje_buro','num_tarjetas','pais','mora'];
+ const rows=[];
+ for(let i=0;i<1200;i++){
+  const edad=Math.round(Math.min(72,Math.max(20,38+randn(r)*11)));
+  const ant=Math.round(Math.max(0,(edad-19)*r()*.55)*10)/10;
+  let ing=Math.round(Math.exp(6.75+.012*(edad-38)+.03*ant+randn(r)*.42));
+  const viv=pick(['Propia','Alquilada','Familiar'],[.42,.38,.2]);
+  const plazo=pick([12,24,36,48,60],[.15,.3,.3,.15,.1]);
+  const monto=Math.round(ing*(1.5+r()*7)/50)*50;
+  const buro=Math.round(Math.min(950,Math.max(320,640+randn(r)*95+ant*3)));
+  const tarj=Math.min(6,Math.floor(r()*r()*7));
+  const canal=pick(['Agencia','App','Web'],[.45,.35,.2]);
+  const ec=pick(['Soltero','Casado','Unión libre','Divorciado'],[.38,.36,.16,.1]);
+  const carga=monto/plazo/ing;
+  const z=-1.85+7*(carga-.1)-.017*(buro-640)-.07*ant+(viv==='Alquilada'?.45:0)+(canal==='Web'?.3:0)+.2*tarj-.012*(edad-38)+randn(r)*.35;
+  const mora=r()<1/(1+Math.exp(-z))?'Sí':'No';
+  const d=new Date(2025,0,1+Math.floor(r()*520));
+  const fecha=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(r()<.005)ing*=25;
+  rows.push(['C'+(10001+i),fecha,edad,pick(['Guayas','Pichincha','Manabí','Azuay','El Oro','Los Ríos','Santa Elena'],[.34,.24,.12,.09,.08,.07,.06]),ec,viv,canal,r()<.06?'':ing,ant,monto,plazo,r()<.04?'':buro,tarj,'Ecuador',mora].map(String));
+ }
+ for(let k=0;k<15;k++)rows.push(rows[Math.floor(r()*rows.length)].slice());
+ return{name:'clientes_credito_ejemplo.csv',cols,rows,sample:true};
+}
+
+/* ============ lectura de archivos ============ */
+function fromAoa(aoa,name){
+ aoa=aoa.filter(r=>r&&r.some(v=>v!==''&&v!=null));
+ if(aoa.length<2)throw new Error('El archivo no tiene filas de datos.');
+ const seen={},cols=aoa[0].map((h,i)=>{let s=String(h??'').trim()||'columna_'+(i+1);if(seen[s])s=s+'_'+(++seen[s]);else seen[s]=1;return s});
+ const m=cols.length,rows=aoa.slice(1).map(r=>{const o=new Array(m);for(let j=0;j<m;j++){const v=r[j];o[j]=v==null?'':v instanceof Date?v.toISOString().slice(0,10):String(v)}return o});
+ return{name,cols,rows};
+}
+async function readFile(f){
+ const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext==='xlsx'||ext==='xls'){
+  if(!window.XLSX)throw new Error('No se pudo cargar el lector de Excel. Revisa tu conexión o guarda el archivo como CSV.');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+  return fromAoa(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}),f.name);
+ }
+ const buf=await f.arrayBuffer();let text=new TextDecoder('utf-8').decode(buf);
+ if(text.includes(String.fromCharCode(0xFFFD)))text=new TextDecoder('windows-1252').decode(buf);
+ text=text.replace(/^\uFEFF/,'');
+ if(ext==='json'){
+  let j=JSON.parse(text);if(!Array.isArray(j))j=j.data||j.rows||j.records||Object.values(j).find(Array.isArray)||[];
+  if(!j.length)throw new Error('No encontré una lista de registros en el JSON.');
+  if(Array.isArray(j[0]))return fromAoa(j,f.name);
+  const keys=[...new Set(j.slice(0,500).flatMap(o=>Object.keys(o||{})))];
+  return fromAoa([keys,...j.map(o=>keys.map(k=>{const v=o?.[k];return v!=null&&typeof v==='object'?JSON.stringify(v):v}))],f.name);
+ }
+ if(!window.Papa)throw new Error('No se pudo cargar el lector de CSV. Revisa tu conexión.');
+ const res=Papa.parse(text,{skipEmptyLines:'greedy',delimiter:ext==='tsv'?'\t':''});
+ return fromAoa(res.data,f.name);
+}
+
+/* ============ perfil ============ */
+const MISS=new Set(['','na','n/a','nan','null','none','-','?','#n/a','nd','s/d','sin dato','missing']);
+const isMiss=v=>v==null||MISS.has(String(v).trim().toLowerCase());
+function toNum(v){
+ if(typeof v==='number')return v;let s=String(v).trim().replace(/[$€\s]/g,''),p=false;
+ if(s.endsWith('%')){s=s.slice(0,-1);p=true}
+ if(/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)||/^-?\d{1,3}(\.\d{3}){2,}$/.test(s))s=s.replace(/\./g,'').replace(',','.');
+ else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');
+ else if(/^-?\d*,\d+$/.test(s))s=s.replace(',','.');
+ if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;
+ const x=+s;return p?x/100:x;
+}
+function toDate(v){
+ const s=String(v).trim();let m;const mk=(y,mo,d)=>mo>=1&&mo<=12&&d>=1&&d<=31&&y>1800&&y<2200?new Date(y,mo-1,d).getTime():null;
+ if(m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})([ T].*)?$/))return mk(+m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})([ T].*)?$/))return +m[2]>12?mk(+m[3],+m[1],+m[2]):mk(+m[3],+m[2],+m[1]);
+ return null;
+}
+const quant=(a,q)=>{if(!a.length)return NaN;const p=(a.length-1)*q,i=Math.floor(p);return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(p-i)};
+const IDRE=/(^|[_\s-])(id|codigo|código|cod|cedula|cédula|ruc|uuid|key)([_\s-]|$)/i;
+function profileCol(name,raw){
+ const n=raw.length,nn=[];let miss=0;
+ for(const v of raw){if(isMiss(v))miss++;else nn.push(String(v).trim())}
+ const cnt=new Map();for(const v of nn)cnt.set(v,(cnt.get(v)||0)+1);
+ const P={name,n,miss,uniq:cnt.size,nn:nn.length};
+ const topOf=()=>[...cnt].sort((a,b)=>b[1]-a[1]);
+ if(!nn.length||cnt.size===1){P.type='const';P.top=topOf();P.v=raw.map(v=>isMiss(v)?null:String(v).trim());return P}
+ let okN=0,okD=0;for(const v of nn){if(!isNaN(toNum(v)))okN++;if(/\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}/.test(v)&&toDate(v)!=null)okD++}
+ const rN=okN/nn.length,rD=okD/nn.length;
+ if(rN>=.95&&rD<.5){
+  if(cnt.size<=2){P.type='cat'}
+  else if(IDRE.test(name)&&cnt.size/nn.length>.95){P.type='id'}
+  else{
+   P.type='num';P.v=raw.map(v=>{if(isMiss(v))return null;const x=toNum(v);return isNaN(x)?null:x});
+   const a=P.v.filter(x=>x!=null).sort((x,y)=>x-y);P.invalid=nn.length-a.length;P.miss+=P.invalid;P.nn=a.length;
+   const m=a.reduce((s,x)=>s+x,0)/a.length,sd=Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/Math.max(1,a.length-1));
+   const q1=quant(a,.25),q3=quant(a,.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;
+   Object.assign(P,{mean:m,sd,min:a[0],max:a[a.length-1],q1,med:quant(a,.5),q3,p01:quant(a,.01),p99:quant(a,.99),
+    skew:sd?a.reduce((s,x)=>s+((x-m)/sd)**3,0)/a.length:0,out:iqr>0?a.filter(x=>x<lo||x>hi).length:0,ext:iqr>0?a.filter(x=>x<q1-3*iqr||x>q3+3*iqr).length:0,zeros:a.filter(x=>x===0).length,int:a.every(Number.isInteger)});
+   let h0=quant(a,.005),h1=quant(a,.995);if(h1<=h0){h0=P.min;h1=P.max}if(P.int){h0=Math.floor(h0);h1=Math.ceil(h1)}
+   const nb=P.int&&h1-h0<20?Math.max(2,h1-h0+1):24,counts=new Array(nb).fill(0),w=(h1-h0)/nb||1;
+   for(const x of a){let b=Math.floor((x-h0)/w);if(P.int&&h1-h0<20)b=Math.round(x-h0);b=Math.max(0,Math.min(nb-1,b));counts[b]++}
+   P.hist={lo:h0,hi:h1,counts};return P;
+  }
+ }else if(rD>=.9){
+  P.type='fecha';P.v=raw.map(v=>isMiss(v)?null:toDate(v));const a=P.v.filter(x=>x!=null).sort((x,y)=>x-y);
+  P.invalid=nn.length-a.length;P.miss+=P.invalid;P.nn=a.length;P.min=a[0];P.max=a[a.length-1];
+  const mc=new Map();for(const t of a){const d=new Date(t),k=d.getFullYear()*100+d.getMonth()+1;mc.set(k,(mc.get(k)||0)+1)}
+  const keys=[...mc.keys()].sort((x,y)=>x-y),series=[];
+  if(keys.length){let k=keys[0];const last=keys[keys.length-1];while(k<=last&&series.length<240){series.push([k,mc.get(k)||0]);k=k%100===12?k+89:k+1}}
+  P.months=series;return P;
+ }else{
+  const avg=nn.reduce((s,v)=>s+v.length,0)/nn.length;
+  if(cnt.size/nn.length>.95&&nn.length>30)P.type=avg>40?'texto':'id';
+  else if(cnt.size>Math.max(60,nn.length*.5))P.type='texto';
+  else P.type='cat';
+ }
+ P.v=raw.map(v=>isMiss(v)?null:String(v).trim());P.top=topOf();P.avgLen=nn.reduce((s,v)=>s+v.length,0)/nn.length;
+ return P;
+}
+function profile(T){
+ const cols=T.cols.map((c,j)=>profileCol(c,T.rows.map(r=>r[j])));
+ const seen=new Set();let dups=0;for(const r of T.rows){const k=r.join('\u0001');if(seen.has(k))dups++;else seen.add(k)}
+ const n=T.rows.length,m=T.cols.length,cells=n*m,missCells=cols.reduce((s,c)=>s+c.miss,0);
+ const numCells=cols.filter(c=>c.type==='num').reduce((s,c)=>s+c.nn,0),outCells=cols.reduce((s,c)=>s+(c.out||0),0);
+ const comp=1-missCells/cells,uni=1-dups/n,val=numCells?1-outCells/numCells:1,cons=1-cols.filter(c=>c.type==='const').length/m;
+ const quality=Math.round(100*(.45*comp+.25*uni+.2*val+.1*cons));
+ return{n,m,cols,dups,missCells,cells,quality,parts:{comp,uni,val,cons},byName:Object.fromEntries(cols.map(c=>[c.name,c]))};
+}
+
+/* ============ objetivo y limpieza ============ */
+const TRE=/^(target|objetivo|label|etiqueta|clase|class|y|mora|default|incumplimiento|churn|abandono|fraude|fraud|aprobado|resultado|outcome|survived|precio|price|venta|ventas|sales|salario|salary|monto_total)$/i;
+const TRE2=/(target|objetivo|label|clase|mora|default|churn|abandono|fraude|fraud|aprobad|survived|precio|price|ventas?|sales)/i;
+function guessTarget(P){
+ const ok=P.cols.filter(c=>(c.type==='num'||c.type==='cat')&&c.uniq>=2&&!(c.type==='cat'&&c.uniq>30));
+ return(ok.find(c=>TRE.test(c.name))||ok.find(c=>TRE2.test(c.name))||[...ok].reverse().find(c=>c.type==='cat'&&c.uniq<=10)||ok[ok.length-1]||{}).name||'';
+}
+function taskOf(c){if(!c)return null;if(c.type==='cat')return'cls';if(c.type==='num')return c.int&&c.uniq<=10?'cls':'reg';return null}
+function suggest(P,target){
+ const S=[],t=P.byName[target];
+ if(t&&t.miss)S.push({id:'tmiss',txt:`Quitar ${fmt(t.miss,0)} filas sin valor en «${target}»`,why:'Sin el valor del objetivo esas filas no sirven para entrenar ni evaluar el modelo.'});
+ if(P.dups)S.push({id:'dups',txt:`Eliminar ${fmt(P.dups,0)} filas duplicadas`,why:'Son copias exactas; inflan los conteos y hacen que el modelo parezca mejor de lo que es.'});
+ for(const c of P.cols){
+  if(c.name===target){if(c.type==='num'&&taskOf(c)==='reg'&&c.ext&&c.p99>c.p01)S.push({id:'win:'+c.name,txt:`Acotar los extremos del objetivo «${c.name}» a ${fmt(c.p01)} – ${fmt(c.p99)}`,why:`${fmt(c.ext,0)} valores extremos dominarían el error del modelo de regresión.`});continue}const mr=c.miss/c.n;
+  if(c.type==='const'){S.push({id:'drop:'+c.name,txt:`Quitar la columna «${c.name}»`,why:c.nn?'Tiene un solo valor en todas las filas; no aporta información.':'Está completamente vacía.'});continue}
+  if(mr>.6){S.push({id:'drop:'+c.name,txt:`Quitar la columna «${c.name}»`,why:`Le falta el ${pct(mr,0)} de los valores; imputarla inventaría la mayoría de sus datos.`});continue}
+  if(c.type==='num'&&c.ext&&c.p99>c.p01)S.push({id:'win:'+c.name,txt:`Acotar los atípicos de «${c.name}» al rango ${fmt(c.p01)} – ${fmt(c.p99)}`,why:`${fmt(c.ext,0)} valores extremos (a más de 3 rangos intercuartílicos). Se llevan a los percentiles 1 y 99 y se conservan las filas.`});
+  if(c.miss&&c.type==='num')S.push({id:'imp:'+c.name,txt:`Rellenar los vacíos de «${c.name}» (${fmt(c.miss,0)}) con la mediana (${fmt(c.med)})`,why:'La mediana no se deja arrastrar por los valores extremos.'});
+  else if(c.miss&&c.type==='cat')S.push({id:'imp:'+c.name,txt:`Rellenar los vacíos de «${c.name}» (${fmt(c.miss,0)}) con «${c.top[0][0]}»`,why:'Es el valor más frecuente (la moda).'});
+ }
+ return S;
+}
+function applyClean(T,P,acts,target){
+ const log=[],has=id=>acts.some(a=>a.id===id);let rows=T.rows,cols=T.cols.slice();
+ const ti=cols.indexOf(target);
+ if(has('tmiss')&&ti>=0){const b=rows.length;rows=rows.filter(r=>!isMiss(r[ti]));log.push(`Se quitaron ${fmt(b-rows.length,0)} filas sin valor en el objetivo.`)}
+ if(has('dups')){const s=new Set(),b=rows.length;rows=rows.filter(r=>{const k=r.join('\u0001');if(s.has(k))return false;s.add(k);return true});log.push(`Se eliminaron ${fmt(b-rows.length,0)} filas duplicadas.`)}
+ rows=rows.map(r=>r.slice());
+ for(const a of acts){
+  const [k,name]=a.id.split(/:(.*)/s);const j=cols.indexOf(name);if(j<0)continue;const c=P.byName[name];
+  if(k==='win'){let ch=0;for(const r of rows){if(isMiss(r[j]))continue;const x=toNum(r[j]);if(isNaN(x))continue;const y=Math.min(c.p99,Math.max(c.p01,x));if(y!==x){r[j]=String(+y.toFixed(6));ch++}}log.push(`«${name}»: ${fmt(ch,0)} valores acotados entre ${fmt(c.p01)} y ${fmt(c.p99)}.`)}
+  if(k==='imp'){let ch=0;const fill=c.type==='num'?String(+c.med.toFixed(6)):c.top[0][0];for(const r of rows){if(isMiss(r[j])||(c.type==='num'&&isNaN(toNum(r[j])))){r[j]=fill;ch++}}log.push(`«${name}»: ${fmt(ch,0)} vacíos rellenados con ${c.type==='num'?'la mediana':'la moda'} (${fill}).`)}
+ }
+ const drop=acts.filter(a=>a.id.startsWith('drop:')).map(a=>a.id.slice(5));
+ if(drop.length){const keep=cols.map((c,j)=>drop.includes(c)?-1:j).filter(j=>j>=0);rows=rows.map(r=>keep.map(j=>r[j]));cols=keep.map(j=>cols[j]);log.push(`Se quitaron ${drop.length} columnas: ${drop.map(d=>'«'+d+'»').join(', ')}.`)}
+ if(!log.length)log.push('No se aplicó ningún cambio: se analizan los datos tal como llegaron.');
+ return{T:{name:T.name,cols,rows},log};
+}
+
+/* ============ estadística ============ */
+function pearson(x,y){let n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;for(let i=0;i<x.length;i++){const a=x[i],b=y[i];if(a==null||b==null)continue;n++;sx+=a;sy+=b;sxx+=a*a;syy+=b*b;sxy+=a*b}
+ if(n<3)return NaN;const c=sxy-sx*sy/n,d=Math.sqrt((sxx-sx*sx/n)*(syy-sy*sy/n));return d?c/d:NaN}
+function eta(g,y){const m=new Map();let s=0,n=0;for(let i=0;i<g.length;i++){if(g[i]==null||y[i]==null)continue;const e=m.get(g[i])||[0,0];e[0]+=y[i];e[1]++;m.set(g[i],e);s+=y[i];n++}
+ if(n<3)return NaN;const mu=s/n;let sst=0;for(let i=0;i<g.length;i++)if(g[i]!=null&&y[i]!=null)sst+=(y[i]-mu)**2;let ssb=0;for(const[a,b]of m.values())ssb+=b*(a/b-mu)**2;return sst?Math.sqrt(ssb/sst):NaN}
+function cramer(a,b){const ia=new Map(),ib=new Map(),t=new Map();let n=0;for(let i=0;i<a.length;i++){if(a[i]==null||b[i]==null)continue;n++;ia.set(a[i],(ia.get(a[i])||0)+1);ib.set(b[i],(ib.get(b[i])||0)+1);const k=a[i]+'\u0001'+b[i];t.set(k,(t.get(k)||0)+1)}
+ if(n<3||ia.size<2||ib.size<2)return NaN;let chi=0;for(const[x,nx]of ia)for(const[y,ny]of ib){const e=nx*ny/n,o=t.get(x+'\u0001'+y)||0;chi+=(o-e)**2/e}return Math.sqrt(chi/n/Math.min(ia.size-1,ib.size-1))}
+function lumpCats(c,k=12){const keep=new Set(c.top.slice(0,k).map(x=>x[0]));return c.v.map(v=>v==null?null:keep.has(v)?v:'Otros')}
+function corrMatrix(P){
+ const nc=P.cols.filter(c=>c.type==='num'&&c.sd>0).slice(0,14),M=nc.map(a=>nc.map(b=>a===b?1:pearson(a.v,b.v)));
+ const pairs=[];for(let i=0;i<nc.length;i++)for(let j=i+1;j<nc.length;j++)if(isFinite(M[i][j]))pairs.push([nc[i].name,nc[j].name,M[i][j]]);
+ pairs.sort((a,b)=>Math.abs(b[2])-Math.abs(a[2]));return{cols:nc.map(c=>c.name),M,pairs};
+}
+function associations(P,target,task){
+ const t=P.byName[target];if(!t)return[];const out=[];
+ const tv=task==='reg'?t.v:(t.type==='num'?t.v.map(x=>x==null?null:String(x)):lumpCats(t));
+ const tnum=task==='cls'&&isBinary(t)?tv.map(v=>v==null?null:v===posClass(t)?1:0):null;
+ for(const c of P.cols){if(c.name===target||!(c.type==='num'||c.type==='cat'))continue;let s,how;
+  if(task==='reg'){if(c.type==='num'){s=pearson(c.v,tv);how='r de Pearson'}else{s=eta(lumpCats(c),tv);how='razón de correlación η'}}
+  else{if(c.type==='num'){s=tnum?pearson(c.v,tnum):eta(tv,c.v);how=tnum?'correlación punto-biserial':'razón de correlación η'}else{s=cramer(lumpCats(c),tv);how='V de Cramér'}}
+  if(isFinite(s))out.push({name:c.name,s,a:Math.abs(s),how,type:c.type});}
+ return out.sort((a,b)=>b.a-a.a);
+}
+function classesOf(t){const top=(t.top||[...new Map(t.v.filter(v=>v!=null).map(v=>[String(v),0]))]).map(x=>String(x[0]));return top}
+function isBinary(t){return t.uniq===2}
+function posClass(t){const tp=t.top||[];return tp.length?String(tp[tp.length-1][0]):null}
+function targetTop(t){
+ if(t.type==='num'&&!t.top){const m=new Map();for(const v of t.v)if(v!=null)m.set(String(v),(m.get(String(v))||0)+1);t.top=[...m].sort((a,b)=>b[1]-a[1])}
+ return t.top;
+}
+
+/* ============ modelado ============ */
+function prepare(P,target,task,seed=42){
+ const t=P.byName[target],r=rng(seed);
+ const feats=P.cols.filter(c=>c.name!==target&&(c.type==='num'||(c.type==='cat'&&c.uniq<=200)));
+ let idx=[];for(let i=0;i<P.n;i++)if(t.v[i]!=null)idx.push(i);
+ const total=idx.length;let sampled=false;if(idx.length>6000){idx=shuffle(idx,r).slice(0,6000);sampled=true}
+ let y,classes=null;
+ if(task==='cls'){targetTop(t);let cl=t.top.map(x=>x[0]);if(cl.length>10)cl=[...cl.slice(0,9),'Otros'];classes=cl;const ci=new Map(cl.map((c,i)=>[c,i]));
+  y=idx.map(i=>{const v=String(t.v[i]);return ci.has(v)?ci.get(v):ci.get('Otros')})}
+ else y=idx.map(i=>t.v[i]);
+ // división estratificada 80/20
+ const order=shuffle(idx.map((_,k)=>k),r),tr=[],te=[];
+ if(task==='cls'){const by={};for(const k of order)(by[y[k]]=by[y[k]]||[]).push(k);for(const g of Object.values(by)){const c=Math.max(1,Math.round(g.length*.2));te.push(...g.slice(0,c));tr.push(...g.slice(c))}}
+ else{const c=Math.round(order.length*.2);te.push(...order.slice(0,c));tr.push(...order.slice(c))}
+ // codificador ajustado solo con entrenamiento
+ const spec=[],groups=[];let d=0;
+ for(const c of feats){
+  if(c.type==='num'){const a=tr.map(k=>c.v[idx[k]]).filter(x=>x!=null).sort((p,q)=>p-q);const med=quant(a,.5)||0;const mu=a.reduce((s,x)=>s+x,0)/(a.length||1);const sd=Math.sqrt(a.reduce((s,x)=>s+(x-mu)**2,0)/(a.length||1))||1;
+   spec.push({name:c.name,kind:'num',med,mu,sd,at:d});groups.push({name:c.name,cols:[d]});d++}
+  else{const cnt=new Map();for(const k of tr){const v=c.v[idx[k]]??'(vacío)';cnt.set(v,(cnt.get(v)||0)+1)}
+   const lv=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);if(lv.length<2)continue;const lm=new Map(lv.map((v,i)=>[v,i]));
+   spec.push({name:c.name,kind:'cat',levels:lv,lm,at:d});groups.push({name:c.name,cols:lv.map((_,i)=>d+i).concat([d+lv.length])});d+=lv.length+1}
+ }
+ const enc=i=>{const row=new Float64Array(d);for(const s of spec){const v=P.byName[s.name].v[i];if(s.kind==='num')row[s.at]=((v==null?s.med:v)-s.mu)/s.sd;else{const k=s.lm.get(v??'(vacío)');row[s.at+(k==null?s.levels.length:k)]=1}}return row};
+ const X=idx.map(enc);
+ return{Xtr:tr.map(k=>X[k]),ytr:tr.map(k=>y[k]),Xte:te.map(k=>X[k]),yte:te.map(k=>y[k]),classes,d,spec,groups,feats:feats.map(f=>f.name),total,sampled,nUsed:idx.length,
+  excluded:P.cols.filter(c=>c.name!==target&&!feats.includes(c)).map(c=>c.name)};
+}
+// regresión logística multinomial (Adam)
+async function trainLogit(X,y,K,prog){
+ const n=X.length,d=X[0].length,it=260,lr=.05,l2=1e-3,b1=.9,b2=.999;
+ const W=Array.from({length:K},()=>new Float64Array(d+1)),M=W.map(()=>new Float64Array(d+1)),V=W.map(()=>new Float64Array(d+1)),G=W.map(()=>new Float64Array(d+1)),z=new Float64Array(K);
+ for(let t=1;t<=it;t++){
+  for(const g of G)g.fill(0);
+  for(let i=0;i<n;i++){const x=X[i];let mx=-Infinity;for(let k=0;k<K;k++){const w=W[k];let s=w[d];for(let j=0;j<d;j++)s+=w[j]*x[j];z[k]=s;if(s>mx)mx=s}
+   let se=0;for(let k=0;k<K;k++){z[k]=Math.exp(z[k]-mx);se+=z[k]}
+   for(let k=0;k<K;k++){const e=z[k]/se-(y[i]===k?1:0),g=G[k];if(!e)continue;for(let j=0;j<d;j++)if(x[j])g[j]+=e*x[j];g[d]+=e}}
+  for(let k=0;k<K;k++)for(let j=0;j<=d;j++){const g=G[k][j]/n+(j<d?l2*W[k][j]:0);M[k][j]=b1*M[k][j]+(1-b1)*g;V[k][j]=b2*V[k][j]+(1-b2)*g*g;W[k][j]-=lr*(M[k][j]/(1-b1**t))/(Math.sqrt(V[k][j]/(1-b2**t))+1e-8)}
+  if(t%40===0){prog&&prog(t/it);await tick()}
+ }
+ return{kind:'logit',W,K,d};
+}
+function predLogit(m,X){return X.map(x=>{const z=m.W.map(w=>{let s=w[m.d];for(let j=0;j<m.d;j++)s+=w[j]*x[j];return s});const mx=Math.max(...z),e=z.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)})}
+// regresión ridge (ecuaciones normales)
+function trainRidge(X,y,lam=1){
+ const d=X[0].length+1,A=Array.from({length:d},()=>new Float64Array(d)),b=new Float64Array(d);
+ for(let i=0;i<X.length;i++){const x=X[i];for(let p=0;p<d;p++){const xp=p<d-1?x[p]:1;if(!xp)continue;b[p]+=xp*y[i];const ap=A[p];for(let q=0;q<d-1;q++)if(x[q])ap[q]+=xp*x[q];ap[d-1]+=xp}}
+ for(let p=0;p<d-1;p++)A[p][p]+=lam;
+ for(let c=0;c<d;c++){let pv=c;for(let r=c+1;r<d;r++)if(Math.abs(A[r][c])>Math.abs(A[pv][c]))pv=r;[A[c],A[pv]]=[A[pv],A[c]];[b[c],b[pv]]=[b[pv],b[c]];
+  const a=A[c][c]||1e-12;for(let r=0;r<d;r++){if(r===c)continue;const f=A[r][c]/a;if(!f)continue;for(let q=c;q<d;q++)A[r][q]-=f*A[c][q];b[r]-=f*b[c]}}
+ return{kind:'ridge',w:Array.from({length:d},(_,i)=>b[i]/(A[i][i]||1e-12)),d:d-1};
+}
+const predRidge=(m,X)=>X.map(x=>{let s=m.w[m.d];for(let j=0;j<m.d;j++)s+=m.w[j]*x[j];return s});
+// bosque aleatorio con histogramas
+function binOf(v,e){let lo=0,hi=e.length;while(lo<hi){const m=(lo+hi)>>1;if(v<=e[m])hi=m;else lo=m+1}return lo}
+function makeEdges(X,d){const E=[];for(let j=0;j<d;j++){const v=X.map(r=>r[j]).sort((a,b)=>a-b),u=[];for(const x of v)if(!u.length||x!==u[u.length-1])u.push(x);const e=[];
+ if(u.length<=32)for(let i=0;i<u.length-1;i++)e.push((u[i]+u[i+1])/2);else for(let q=1;q<32;q++){const x=v[Math.floor(q/32*v.length)];if(!e.length||x>e[e.length-1])e.push(x)}E.push(Float64Array.from(e))}return E}
+function binX(X,E){return E.map((e,j)=>{const b=new Uint8Array(X.length);for(let i=0;i<X.length;i++)b[i]=binOf(X[i][j],e);return b})}
+function growTree(B,y,idx,o,r,imp){
+ const d=B.length,K=o.K;
+ const leaf=ix=>{if(K){const p=new Float64Array(K);for(const i of ix)p[y[i]]++;for(let k=0;k<K;k++)p[k]/=ix.length;return{p}}let s=0;for(const i of ix)s+=y[i];return{v:s/ix.length}};
+ const rec=(ix,dep)=>{
+  const n=ix.length;if(dep>=o.maxD||n<2*o.minLeaf)return leaf(ix);
+  const feats=[];const pool=Array.from({length:d},(_,i)=>i);for(let k=0;k<o.mtry&&pool.length;k++){const j=Math.floor(r()*pool.length);feats.push(pool[j]);pool[j]=pool[pool.length-1];pool.pop()}
+  let bf=-1,bt=-1,bg=1e-12;
+  if(K){const tot=new Float64Array(K);for(const i of ix)tot[y[i]]++;for(let k=0;k<K;k++)if(tot[k]===n)return leaf(ix);let st=0;for(let k=0;k<K;k++)st+=tot[k]*tot[k];const gp=1-st/n/n;
+   const L=new Float64Array(K);
+   for(const f of feats){const nb=o.nb[f];if(nb<2)continue;const h=new Float64Array(nb*K),b=B[f];for(const i of ix)h[b[i]*K+y[i]]++;L.fill(0);let nl=0;
+    for(let t=0;t<nb-1;t++){for(let k=0;k<K;k++){L[k]+=h[t*K+k];nl+=h[t*K+k]}if(nl<o.minLeaf)continue;const nr=n-nl;if(nr<o.minLeaf)break;
+     let sl=0,sr=0;for(let k=0;k<K;k++){sl+=L[k]*L[k];const q=tot[k]-L[k];sr+=q*q}const g=gp-((nl-sl/nl)+(nr-sr/nr))/n;if(g>bg){bg=g;bf=f;bt=t}}}
+  }else{let s=0;for(const i of ix)s+=y[i];const base=s*s/n;
+   for(const f of feats){const nb=o.nb[f];if(nb<2)continue;const hs=new Float64Array(nb),hc=new Float64Array(nb),b=B[f];for(const i of ix){hs[b[i]]+=y[i];hc[b[i]]++}let sl=0,nl=0;
+    for(let t=0;t<nb-1;t++){sl+=hs[t];nl+=hc[t];if(nl<o.minLeaf)continue;const nr=n-nl;if(nr<o.minLeaf)break;const g=(sl*sl/nl+(s-sl)**2/nr-base)/n;if(g>bg){bg=g;bf=f;bt=t}}}}
+  if(bf<0)return leaf(ix);
+  imp[bf]+=bg*n;const b=B[bf],l=[],rr=[];for(const i of ix)(b[i]<=bt?l:rr).push(i);
+  return{f:bf,t:bt,l:rec(l,dep+1),r:rec(rr,dep+1)};
+ };
+ return rec(idx,0);
+}
+function walk(nd,B,i){while(nd.l)nd=B[nd.f][i]<=nd.t?nd.l:nd.r;return nd}
+async function trainForest(X,y,K,prog,seed=7){
+ const n=X.length,d=X[0].length,r=rng(seed),E=makeEdges(X,d),B=binX(X,E),nT=K?70:60;
+ const o={K,maxD:K?10:12,minLeaf:K?3:4,mtry:Math.max(1,K?Math.round(Math.sqrt(d)):Math.round(d/3)),nb:E.map(e=>e.length+1)};
+ const trees=[],imp=new Float64Array(d),oob=Array.from({length:n},()=>K?new Float64Array(K):[0]),oc=new Uint16Array(n);
+ for(let t=0;t<nT;t++){const inb=new Uint8Array(n),ix=new Array(n);for(let i=0;i<n;i++){const k=Math.floor(r()*n);ix[i]=k;inb[k]=1}
+  const tr=growTree(B,y,ix,o,r,imp);trees.push(tr);
+  for(let i=0;i<n;i++)if(!inb[i]){const lf=walk(tr,B,i);if(K)for(let k=0;k<K;k++)oob[i][k]+=lf.p[k];else oob[i][0]+=lf.v;oc[i]++}
+  if(t%6===5){prog&&prog((t+1)/nT);await tick()}}
+ const oobP=[];for(let i=0;i<n;i++)if(oc[i])oobP.push([i,K?Array.from(oob[i],v=>v/oc[i]):oob[i][0]/oc[i]]);
+ return{kind:'forest',trees,E,K,imp,oobP};
+}
+function predForest(m,X){const B=binX(X,m.E),n=X.length;return Array.from({length:n},(_,i)=>{if(m.K){const p=new Float64Array(m.K);for(const t of m.trees){const lf=walk(t,B,i);for(let k=0;k<m.K;k++)p[k]+=lf.p[k]}return Array.from(p,v=>v/m.trees.length)}let s=0;for(const t of m.trees)s+=walk(t,B,i).v;return s/m.trees.length})}
+// métricas
+function auc(score,yb){const a=score.map((s,i)=>[s,yb[i]]).sort((p,q)=>p[0]-q[0]);let rk=0,i=0,sp=0;const np=yb.reduce((s,v)=>s+v,0),nn=yb.length-np;if(!np||!nn)return NaN;
+ while(i<a.length){let j=i;while(j<a.length&&a[j][0]===a[i][0])j++;const avg=(i+j+1)/2;for(let k=i;k<j;k++)if(a[k][1])sp+=avg;i=j}return(sp-np*(np+1)/2)/(np*nn)}
+function rocPts(score,yb){const a=score.map((s,i)=>[s,yb[i]]).sort((p,q)=>q[0]-p[0]);const np=yb.reduce((s,v)=>s+v,0),nn=yb.length-np;let tp=0,fp=0;const pts=[[0,0]];for(let i=0;i<a.length;i++){if(a[i][1])tp++;else fp++;if(i===a.length-1||a[i+1][0]!==a[i][0])pts.push([fp/nn,tp/np])}return pts}
+function bestThr(probs,yb){let best=.5,bf=-1;for(let t=.05;t<=.95;t+=.01){let tp=0,fp=0,fn=0;for(let i=0;i<probs.length;i++){const p=probs[i]>=t;if(p&&yb[i])tp++;else if(p)fp++;else if(yb[i])fn++}const f=tp?2*tp/(2*tp+fp+fn):0;if(f>bf){bf=f;best=t}}return best}
+function clsMetrics(yt,P,K,pos,thr){
+ const pred=P.map(p=>K===2?(p[pos]>=thr?pos:1-pos):p.indexOf(Math.max(...p)));
+ const cm=Array.from({length:K},()=>new Array(K).fill(0));pred.forEach((p,i)=>cm[yt[i]][p]++);
+ const per=[];for(let k=0;k<K;k++){const tp=cm[k][k],fp=cm.reduce((s,r,i)=>s+(i!==k?r[k]:0),0),fn=cm[k].reduce((s,v,j)=>s+(j!==k?v:0),0);const pr=tp+fp?tp/(tp+fp):0,rc=tp+fn?tp/(tp+fn):0;per.push({pr,rc,f1:pr+rc?2*pr*rc/(pr+rc):0,sup:tp+fn})}
+ const acc=pred.filter((p,i)=>p===yt[i]).length/yt.length,bal=per.reduce((s,q)=>s+q.rc,0)/K,f1m=per.reduce((s,q)=>s+q.f1,0)/K;
+ const m={acc,bal,f1m,cm,per,pred};
+ if(K===2){const yb=yt.map(v=>v===pos?1:0),sc=P.map(p=>p[pos]);m.auc=auc(sc,yb);m.roc=rocPts(sc,yb);m.prec=per[pos].pr;m.rec=per[pos].rc;m.f1=per[pos].f1}
+ m.score=K===2?m.auc:m.f1m;return m;
+}
+function regMetrics(yt,yp){const n=yt.length,mu=yt.reduce((s,v)=>s+v,0)/n;let ae=0,se=0,st=0,ap=0,apn=0;for(let i=0;i<n;i++){const e=yp[i]-yt[i];ae+=Math.abs(e);se+=e*e;st+=(yt[i]-mu)**2;if(yt[i]){ap+=Math.abs(e/yt[i]);apn++}}
+ return{mae:ae/n,rmse:Math.sqrt(se/n),r2:st?1-se/st:NaN,mape:apn/n>.95?ap/apn:NaN,score:st?1-se/st:NaN,yp}}
+async function fitModels(P,target,task,prog){
+ const D=prepare(P,target,task);if(D.Xtr.length<20||!D.d)throw new Error('Hay muy pocas filas o columnas útiles para entrenar un modelo.');
+ const res={D,task,models:[]};
+ if(task==='cls'){
+  const K=D.classes.length,t=P.byName[target];const pos=K===2?D.classes.indexOf(posClass(t)):-1;res.pos=pos;res.K=K;
+  const freq=new Array(K).fill(0);D.ytr.forEach(v=>freq[v]++);const prior=freq.map(f=>f/D.ytr.length);
+  const ybTr=pos>=0?D.ytr.map(v=>v===pos?1:0):null;
+  prog(.05,'Modelo de referencia');const base=D.Xte.map(()=>prior.slice());res.models.push({name:'Referencia (clase más frecuente)',short:'Referencia',m:clsMetrics(D.yte,base,K,pos,.5),P:base});
+  prog(.1,'Regresión logística');const lg=await trainLogit(D.Xtr,D.ytr,K,f=>prog(.1+.35*f,'Regresión logística'));
+  const thrL=pos>=0?bestThr(predLogit(lg,D.Xtr).map(p=>p[pos]),ybTr):.5;const PL=predLogit(lg,D.Xte);
+  res.models.push({name:'Regresión logística',short:'Logística',m:clsMetrics(D.yte,PL,K,pos,thrL),P:PL,model:lg,thr:thrL,pred:X=>predLogit(lg,X)});
+  prog(.45,'Bosque aleatorio');const rf=await trainForest(D.Xtr,D.ytr,K,f=>prog(.45+.4*f,'Bosque aleatorio'));
+  const thrF=pos>=0&&rf.oobP.length?bestThr(rf.oobP.map(x=>x[1][pos]),rf.oobP.map(x=>D.ytr[x[0]]===pos?1:0)):.5;const PF=predForest(rf,D.Xte);
+  res.models.push({name:'Bosque aleatorio (70 árboles)',short:'Bosque',m:clsMetrics(D.yte,PF,K,pos,thrF),P:PF,model:rf,thr:thrF,pred:X=>predForest(rf,X)});
+ }else{
+  const mu=D.ytr.reduce((s,v)=>s+v,0)/D.ytr.length;prog(.05,'Modelo de referencia');
+  res.models.push({name:'Referencia (promedio)',short:'Referencia',m:regMetrics(D.yte,D.yte.map(()=>mu))});
+  prog(.1,'Regresión lineal (Ridge)');const rd=trainRidge(D.Xtr,D.ytr,1);res.models.push({name:'Regresión lineal (Ridge)',short:'Ridge',m:regMetrics(D.yte,predRidge(rd,D.Xte)),model:rd,pred:X=>predRidge(rd,X)});
+  await tick();prog(.3,'Bosque aleatorio');const rf=await trainForest(D.Xtr,D.ytr,0,f=>prog(.3+.55*f,'Bosque aleatorio'));
+  res.models.push({name:'Bosque aleatorio (60 árboles)',short:'Bosque',m:regMetrics(D.yte,predForest(rf,D.Xte)),model:rf,pred:X=>predForest(rf,X)});
+ }
+ const cand=res.models.slice(1).filter(x=>isFinite(x.m.score));res.best=cand.sort((a,b)=>b.m.score-a.m.score)[0]||res.models[0];
+ // importancia por permutación del mejor modelo
+ prog(.88,'Importancia de variables');const bm=res.best,r=rng(3),imp=[];
+ if(bm.pred){const sc=X=>{const p=bm.pred(X);return task==='cls'?clsMetrics(D.yte,p,res.K,res.pos,bm.thr).score:regMetrics(D.yte,p).score};const base=bm.m.score;
+  for(const g of D.groups){const perm=shuffle(D.Xte.map((_,i)=>i),r);const Xp=D.Xte.map((x,i)=>{const z=Float64Array.from(x);for(const c of g.cols)if(c<D.d)z[c]=D.Xte[perm[i]][c];return z});imp.push({name:g.name,v:Math.max(0,base-sc(Xp))});await tick()}}
+ res.imp=imp.sort((a,b)=>b.v-a.v);prog(1,'Listo');return res;
+}
+
+/* ============ gráficos (cadenas SVG/HTML) ============ */
+function histSVG(c,{w=300,h=90,col=C.teal}={}){const b=c.hist;if(!b)return'';const mx=Math.max(...b.counts,1),bw=w/b.counts.length;
+ return`<svg class="ch" viewBox="0 0 ${w} ${h+18}" role="img" aria-label="Distribución de ${esc(c.name)}">${b.counts.map((k,i)=>`<rect x="${(i*bw+1).toFixed(1)}" y="${(h-k/mx*h).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${(k/mx*h).toFixed(1)}" rx="2" fill="${col}"/>`).join('')}<line x1="0" x2="${w}" y1="${h}" y2="${h}" stroke="${C.ln}"/><text x="0" y="${h+14}" class="ax">${esc(fmt(b.lo))}</text><text x="${w}" y="${h+14}" class="ax" text-anchor="end">${esc(fmt(b.hi))}</text></svg>`}
+function monthsSVG(c,{w=300,h=90}={}){const s=c.months||[];if(!s.length)return'';const mx=Math.max(...s.map(x=>x[1]),1),bw=w/s.length,lab=k=>`${String(k%100).padStart(2,'0')}/${Math.floor(k/100)}`;
+ return`<svg class="ch" viewBox="0 0 ${w} ${h+18}" role="img" aria-label="Registros por mes de ${esc(c.name)}">${s.map(([k,v],i)=>`<rect x="${(i*bw+.5).toFixed(1)}" y="${(h-v/mx*h).toFixed(1)}" width="${Math.max(1,bw-1).toFixed(1)}" height="${(v/mx*h).toFixed(1)}" rx="1.5" fill="${C.blue}"/>`).join('')}<line x1="0" x2="${w}" y1="${h}" y2="${h}" stroke="${C.ln}"/><text x="0" y="${h+14}" class="ax">${lab(s[0][0])}</text><text x="${w}" y="${h+14}" class="ax" text-anchor="end">${lab(s[s.length-1][0])}</text></svg>`}
+function bars(items,{col=C.teal,max}={}){const m=max??Math.max(...items.map(i=>Math.abs(i.v)),1e-9);
+ return`<div class="bars">${items.map(i=>`<div class="br"><span class="bl" title="${esc(i.l)}">${esc(i.l)}</span><span class="bt"><i style="width:${Math.min(100,Math.abs(i.v)/m*100).toFixed(1)}%;background:${i.c||col}"></i></span><b>${esc(i.d??fmt(i.v))}</b></div>`).join('')}</div>`}
+function heat(cm){const n=cm.cols.length;if(n<2)return'<p class="note">Hacen falta al menos dos columnas numéricas para la matriz de correlación.</p>';
+ const cell=v=>{const a=isFinite(v)?Math.min(1,Math.abs(v)):0,bg=!isFinite(v)?C.pn2:v>=0?`rgba(79,193,198,${(.08+a*.85).toFixed(2)})`:`rgba(232,69,44,${(.08+a*.85).toFixed(2)})`;return`<div style="background:${bg}${a>.6?';color:#0b1433;font-weight:700':''}" title="r = ${isFinite(v)?v.toFixed(2):'—'}">${isFinite(v)?nf(2).format(v):'—'}</div>`};
+ return`<div class="scroll"><div class="heat" style="grid-template-columns:minmax(90px,140px) repeat(${n},minmax(38px,1fr));min-width:${130+n*42}px"><div></div>${cm.cols.map(c=>`<div class="hc" title="${esc(c)}">${esc(c)}</div>`).join('')}${cm.cols.map((r,i)=>`<div class="hl" title="${esc(r)}">${esc(r)}</div>${cm.M[i].map(cell).join('')}`).join('')}</div></div>`}
+function rocSVG(pts,w=320,h=260){const X=x=>36+x*(w-48),Y=y=>h-30-y*(h-46);
+ return`<svg class="ch" viewBox="0 0 ${w} ${h}" role="img" aria-label="Curva ROC"><rect x="36" y="16" width="${w-48}" height="${h-46}" fill="none" stroke="${C.ln}"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="${C.mute}" stroke-dasharray="4 4"/><polyline fill="none" stroke="${C.yel}" stroke-width="3" points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/><text x="${w/2+18}" y="${h-8}" class="ax" text-anchor="middle">Tasa de falsos positivos</text><text x="12" y="${h/2-6}" class="ax" text-anchor="middle" transform="rotate(-90 12 ${h/2-6})">Tasa de verdaderos positivos</text><text x="${X(0)}" y="${Y(0)+14}" class="ax" text-anchor="middle">0</text><text x="${X(1)}" y="${Y(0)+14}" class="ax" text-anchor="middle">1</text></svg>`}
+function scatterSVG(yt,yp,w=340,h=280){const n=yt.length,step=Math.max(1,Math.floor(n/700));const all=yt.concat(yp).filter(isFinite);const lo=Math.min(...all),hi=Math.max(...all)||lo+1;const X=v=>44+(v-lo)/(hi-lo||1)*(w-56),Y=v=>h-30-(v-lo)/(hi-lo||1)*(h-46);let pts='';for(let i=0;i<n;i+=step)pts+=`<circle cx="${X(yt[i]).toFixed(1)}" cy="${Y(yp[i]).toFixed(1)}" r="3" fill="${C.teal}" fill-opacity=".55"/>`;
+ return`<svg class="ch" viewBox="0 0 ${w} ${h}" role="img" aria-label="Valor real frente a predicción"><rect x="44" y="16" width="${w-56}" height="${h-46}" fill="none" stroke="${C.ln}"/><line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="${C.yel}" stroke-width="2" stroke-dasharray="5 4"/>${pts}<text x="${w/2+20}" y="${h-8}" class="ax" text-anchor="middle">Valor real</text><text x="12" y="${h/2-6}" class="ax" text-anchor="middle" transform="rotate(-90 12 ${h/2-6})">Predicción</text><text x="44" y="${h-17}" class="ax">${esc(fmt(lo))}</text><text x="${w-12}" y="${h-17}" class="ax" text-anchor="end">${esc(fmt(hi))}</text></svg>`}
+function cmTable(m,classes){const K=classes.length,mx=Math.max(...m.cm.flat(),1);
+ return`<div class="scroll"><table class="cm"><thead><tr><th>Real \\ Predicho</th>${classes.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${m.cm.map((r,i)=>`<tr><th>${esc(classes[i])}</th>${r.map((v,j)=>`<td style="background:${i===j?`rgba(79,193,198,${(.12+v/mx*.7).toFixed(2)})`:`rgba(232,69,44,${(v?.1+v/mx*.6:0).toFixed(2)})`}">${fmt(v,0)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const tag=t=>`<span class="tag t-${t}">${TIPOS[t]}</span>`;
+
+/* ============ secciones ============ */
+let S={};
+function findings(){
+ const P=S.P,P0=S.P0,F=[];
+ F.push({c:P0.quality>=85?'':P0.quality>=70?'w':'r',h:`La calidad inicial de los datos es <b>${P0.quality}/100</b>${S.T.rows.length!==S.raw.rows.length||S.log.length>1?`; después de la limpieza queda en <b>${P.quality}/100</b>`:''}.`});
+ const worst=P0.cols.filter(c=>c.miss/c.n>.02).sort((a,b)=>b.miss-a.miss).slice(0,3);
+ if(worst.length)F.push({c:'w',h:`Faltan datos sobre todo en ${worst.map(c=>`<b>${esc(c.name)}</b> (${pct(c.miss/c.n)})`).join(', ')}.`});
+ if(P0.dups)F.push({c:'w',h:`Había <b>${fmt(P0.dups,0)} filas duplicadas</b> (${pct(P0.dups/P0.n)} del archivo).`});
+ const sk=P.cols.filter(c=>c.type==='num'&&Math.abs(c.skew)>1.5&&c.name!==S.target).sort((a,b)=>Math.abs(b.skew)-Math.abs(a.skew))[0];
+ if(sk)F.push({c:'',h:`<b>${esc(sk.name)}</b> está muy sesgada ${sk.skew>0?'a la derecha':'a la izquierda'} (asimetría ${fmt(sk.skew)}); la mediana (${fmt(sk.med)}) la describe mejor que el promedio (${fmt(sk.mean)})${sk.skew>0&&sk.min>=0?' y un logaritmo puede ayudar a los modelos lineales':''}.`});
+ const cp=S.corr.pairs.filter(p=>Math.abs(p[2])>=.85);if(cp.length)F.push({c:'w',h:`<b>${esc(cp[0][0])}</b> y <b>${esc(cp[0][1])}</b> están casi duplicadas (r = ${nf(2).format(cp[0][2])}); conviene quedarse con una para los modelos lineales.`});
+ if(S.target&&S.A&&S.A.length){const t=S.P.byName[S.target];
+  if(S.task==='cls'){const tp=targetTop(t),mn=tp[tp.length-1];const share=mn[1]/t.nn;if(share<.3)F.push({c:'w',h:`El objetivo <b>${esc(S.target)}</b> está desbalanceado: «${esc(mn[0])}» es solo el ${pct(share)} de los casos, así que la exactitud sola engaña; ${isBinary(t)?'mira el AUC y el recall':'mira la exactitud balanceada y el F1 macro'}.`})}
+  const a=S.A.slice(0,3);F.push({c:'',h:`Lo que más se relaciona con <b>${esc(S.target)}</b>: ${a.map(x=>`<b>${esc(x.name)}</b> (${nf(2).format(x.s)})`).join(', ')}.`});}
+ if(S.R){const b=S.R.best,base=S.R.models[0];
+  if(S.task==='cls')F.push({c:'',h:`El mejor modelo es <b>${esc(b.name)}</b>: ${S.R.K===2?`AUC de <b>${nf(2).format(b.m.auc)}</b> y recall de ${pct(b.m.rec,0)} para «${esc(S.R.D.classes[S.R.pos])}»`:`F1 macro de <b>${nf(2).format(b.m.f1m)}</b> frente a ${nf(2).format(base.m.f1m)} de la referencia`}, medido en ${fmt(S.R.D.yte.length,0)} filas que no vio al entrenar.`});
+  else F.push({c:'',h:`El mejor modelo es <b>${esc(b.name)}</b>: explica el <b>${pct(Math.max(0,b.m.r2),0)}</b> de la variación de ${esc(S.target)} (R²) con un error medio de ${fmt(b.m.mae)}.`});
+  const weak=S.task==='cls'?(S.R.K===2?b.m.auc<.62:b.m.f1m-base.m.f1m<.05):b.m.r2<.1;if(weak)F.push({c:'r',h:'El modelo apenas mejora a la referencia: con estas columnas el objetivo casi no se puede anticipar. Conviene buscar más variables o revisar cómo se definió el objetivo.'});
+  if(S.R.imp.length)F.push({c:'',h:`Para ese modelo pesan más ${S.R.imp.slice(0,3).map(x=>`<b>${esc(x.name)}</b>`).join(', ')}.`});
+  if(S.task==='cls'&&S.R.K===2&&b.m.auc>.97||S.task==='reg'&&b.m.r2>.98)F.push({c:'r',h:'El resultado es casi perfecto: revisa que ninguna columna contenga el objetivo disfrazado (fuga de información).'});}
+ return F;
+}
+function secResumen(rep){
+ const P=S.P,P0=S.P0,nums=P.cols.filter(c=>c.type==='num').length,cats=P.cols.filter(c=>c.type==='cat').length;
+ const title=S.R?(S.task==='cls'?`${esc(S.target)} se puede anticipar con ${S.R.K===2?`AUC ${nf(2).format(S.R.best.m.auc)}`:`F1 ${nf(2).format(S.R.best.m.f1m)}`}`:`${esc(S.target)} se explica en un ${pct(Math.max(0,S.R.best.m.r2),0)}`):`Tus datos tienen ${fmt(P.n,0)} filas listas para analizar`;
+ return`<div class="sh"><div><h2>${title}</h2><p>Resumen de <b>${esc(S.raw.name)}</b>${S.raw.sample?' (datos de ejemplo generados para la demostración)':''}. ${fmt(P0.n,0)} filas y ${P0.m} columnas al cargar; ${fmt(P.n,0)} filas y ${P.m} columnas tras la limpieza.</p></div></div>
+ <div class="kpis"><div class="kpi hi"><b>${P0.quality}</b><span>calidad de datos /100</span></div><div class="kpi"><b>${fmt(P.n,0)}</b><span>filas analizadas</span></div><div class="kpi"><b>${P.m}</b><span>${nums} numéricas · ${cats} categóricas</span></div><div class="kpi"><b>${pct(P0.missCells/P0.cells)}</b><span>celdas vacías al inicio</span></div><div class="kpi"><b>${fmt(P0.dups,0)}</b><span>filas duplicadas</span></div></div>
+ <div class="grid2"><div><h3 style="margin-bottom:12px">Hallazgos principales</h3><ul class="find">${findings().map(f=>`<li class="${f.c}">${f.h}</li>`).join('')}</ul></div>
+ <div class="card"><h3>Cómo se calcula la calidad</h3><p class="sub">Promedio ponderado de cuatro dimensiones, sobre los datos originales.</p>${bars([{l:'Completitud (45 %)',v:P0.parts.comp,d:pct(P0.parts.comp)},{l:'Unicidad (25 %)',v:P0.parts.uni,d:pct(P0.parts.uni)},{l:'Validez (20 %)',v:P0.parts.val,d:pct(P0.parts.val)},{l:'Consistencia (10 %)',v:P0.parts.cons,d:pct(P0.parts.cons)}],{max:1,col:C.yel})}
+ <p class="note">Completitud: celdas con valor. Unicidad: filas no repetidas. Validez: valores numéricos dentro del rango intercuartílico. Consistencia: columnas que no son constantes.</p></div></div>`;
+}
+function colSummary(c){
+ if(c.type==='num')return`media ${fmt(c.mean)} · mediana ${fmt(c.med)} · ${fmt(c.min)} a ${fmt(c.max)}`;
+ if(c.type==='fecha')return`${new Date(c.min).toLocaleDateString('es-EC')} a ${new Date(c.max).toLocaleDateString('es-EC')}`;
+ if(c.top&&c.top.length)return`más frecuente: «${c.top[0][0].length>28?c.top[0][0].slice(0,28)+'…':c.top[0][0]}» (${pct(c.top[0][1]/Math.max(1,c.nn),0)})`;return'';
+}
+function secPerfil(){
+ const P=S.P0;
+ return`<div class="sh"><div><h2>Perfil de las ${P.m} columnas</h2><p>Tipo detectado, datos faltantes, valores distintos y atípicos de cada columna del archivo original.</p></div></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Columna</th><th>Tipo</th><th>Vacíos</th><th class="n">Distintos</th><th class="n">Atípicos</th><th>Resumen</th></tr></thead><tbody>
+ ${P.cols.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.name===S.target?' <span class="tag t-cat">objetivo</span>':''}</td><td>${tag(c.type)}</td><td><div style="display:flex;gap:8px;align-items:center"><span class="meter" style="flex:1"><i style="width:${(c.miss/c.n*100).toFixed(1)}%"></i></span><span>${pct(c.miss/c.n)}</span></div></td><td class="n">${fmt(c.uniq,0)}</td><td class="n">${c.type==='num'?fmt(c.out,0):'—'}</td><td>${esc(colSummary(c))}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function secLimpieza(rep){
+ const list=rep?'':`<div class="sug" id="sug">${S.sug.length?S.sug.map((s,i)=>`<label><input type="checkbox" data-i="${i}" ${S.sel.has(s.id)?'checked':''}><span><b>${esc(s.txt)}</b><small>${esc(s.why)}</small></span></label>`).join(''):'<p class="note">No encontré nada que limpiar: tus datos ya vienen ordenados.</p>'}</div>
+ <div class="acts noprint" style="margin-top:16px"><button id="reapply" type="button">Aplicar y volver a analizar</button><button class="ghost" id="none" type="button">Desmarcar todo</button></div>`;
+ return`<div class="sh"><div><h2>Limpieza: ${S.log.length} ${S.log.length===1?'paso aplicado':'pasos aplicados'}</h2><p>${rep?'Pasos aplicados antes del análisis.':'Marqué todo lo recomendado y ya lo apliqué. Quita lo que no quieras y vuelve a analizar.'}</p></div></div>
+ <div class="grid2"><div>${list||'<ul class="log">'+S.log.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>'}</div>
+ <div class="card"><h3>Antes y después</h3>${bars([{l:'Filas antes',v:S.P0.n,d:fmt(S.P0.n,0),c:C.mute},{l:'Filas después',v:S.P.n,d:fmt(S.P.n,0)},{l:'Celdas vacías antes',v:S.P0.missCells,d:fmt(S.P0.missCells,0),c:C.mute},{l:'Celdas vacías después',v:S.P.missCells,d:fmt(S.P.missCells,0),c:C.red}],{max:Math.max(S.P0.n,S.P0.missCells,1)})}
+ ${rep?'':`<h3 style="margin-top:18px">Registro</h3><ul class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}</div></div>`;
+}
+function secExplora(){
+ const P=S.P,cards=P.cols.filter(c=>c.type!=='const').slice(0,30).map(c=>{let ch='',st='';
+  if(c.type==='num'){ch=histSVG(c);st=`media ${fmt(c.mean)} · desv. ${fmt(c.sd)} · asimetría ${fmt(c.skew)}`}
+  else if(c.type==='cat'){ch=bars(c.top.slice(0,6).map(x=>({l:x[0],v:x[1],d:pct(x[1]/c.nn,0)})),{col:C.yel});st=`${fmt(c.uniq,0)} categorías`}
+  else if(c.type==='fecha'){ch=monthsSVG(c);st='registros por mes'}
+  else{st=c.type==='id'?'un valor distinto por fila; no se usa en el modelo':`${fmt(c.uniq,0)} valores distintos; texto libre, no se usa en el modelo`}
+  return`<div class="card"><h3><span title="${esc(c.name)}">${esc(c.name)}</span>${tag(c.type)}</h3><p class="stat">${esc(st)}</p>${ch}</div>`}).join('');
+ const cm=S.corr,top=cm.pairs.slice(0,6);
+ return`<div class="sh"><div><h2>Exploración de cada variable</h2><p>Distribución de cada columna después de la limpieza. Los histogramas muestran del percentil 0,5 al 99,5 para que un valor extremo no aplaste el gráfico.</p></div></div>
+ <div class="small">${cards}</div>
+ <div class="grid2" style="margin-top:26px"><div class="card"><h3>Matriz de correlación</h3><p class="sub">Pearson entre columnas numéricas. Turquesa: suben juntas. Rojo: una sube cuando la otra baja.</p>${heat(cm)}</div>
+ <div class="card"><h3>Pares más relacionados</h3>${top.length?bars(top.map(p=>({l:p[0]+' · '+p[1],v:p[2],d:nf(2).format(p[2]),c:p[2]>=0?C.teal:C.red})),{max:1}):'<p class="note">Sin pares numéricos para comparar.</p>'}<p class="note">Una correlación alta no prueba que una cause la otra.</p></div></div>`;
+}
+function profileBy(feat,t){ // tasa o promedio del objetivo por grupo
+ const c=S.P.byName[feat],tv=S.task==='reg'?t.v:null,pc=S.task==='cls'?(isBinary(t)?posClass(t):targetTop(t)[0][0]):null;
+ let keys=[],g;
+ if(c.type==='num'){const a=c.v.filter(x=>x!=null).sort((p,q)=>p-q),q=[.2,.4,.6,.8].map(x=>quant(a,x)),ed=[...new Set(q)];g=c.v.map(v=>v==null?null:binOf(v,ed));keys=Array.from({length:ed.length+1},(_,i)=>i);
+  const lab=i=>i===0?`≤ ${fmt(ed[0])}`:i===ed.length?`> ${fmt(ed[ed.length-1])}`:`${fmt(ed[i-1])} – ${fmt(ed[i])}`;keys=keys.map(k=>[k,lab(k)])}
+ else{g=c.v;keys=c.top.slice(0,8).map(x=>[x[0],x[0]])}
+ const agg=new Map();for(let i=0;i<g.length;i++){if(g[i]==null||t.v[i]==null)continue;const e=agg.get(g[i])||[0,0];e[0]+=S.task==='reg'?tv[i]:(String(t.v[i])===pc?1:0);e[1]++;agg.set(g[i],e)}
+ const items=keys.filter(k=>agg.get(k[0])).map(([k,l])=>{const e=agg.get(k);return{l,v:e[0]/e[1],d:S.task==='reg'?fmt(e[0]/e[1]):pct(e[0]/e[1],0)}});
+ return{items,label:S.task==='reg'?`Promedio de ${S.target}`:`Tasa de «${pc}»`};
+}
+function secObjetivo(rep){
+ const opts=S.P.cols.filter(c=>(c.type==='num'||c.type==='cat')&&c.uniq>=2);
+ const sel=rep?'':`<label class="noprint" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Variable objetivo</span><select id="tsel"><option value="">Sin objetivo (solo exploración)</option>${opts.map(c=>`<option ${c.name===S.target?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`;
+ if(!S.target)return`<div class="sh"><div><h2>Elige qué quieres predecir</h2><p>No encontré una columna objetivo clara. Elige una para ver qué variables se relacionan con ella y entrenar el modelo.</p></div>${sel}</div>`;
+ const t=S.P.byName[S.target],A=S.A||[];
+ const dist=S.task==='cls'?bars(targetTop(t).slice(0,10).map(x=>({l:x[0],v:x[1],d:`${fmt(x[1],0)} · ${pct(x[1]/t.nn,0)}`})),{col:C.yel}):histSVG(t,{col:C.yel});
+ const prof=A.slice(0,4).map(a=>{const p=profileBy(a.name,t);return`<div class="card"><h3>${esc(a.name)}</h3><p class="sub">${esc(p.label)} por ${a.type==='num'?'quintil':'categoría'}</p>${bars(p.items,{col:C.blue})}</div>`}).join('');
+ return`<div class="sh"><div><h2>Qué se relaciona con «${esc(S.target)}»</h2><p>Problema de <b>${S.task==='cls'?'clasificación':'regresión'}</b>. La fuerza va de 0 (nada) a 1 (total) y usa la medida adecuada para cada par de tipos.</p></div>${sel}</div>
+ <div class="grid2"><div class="card"><h3>Fuerza de relación con el objetivo</h3><p class="sub">Ordenadas de mayor a menor.</p>${A.length?bars(A.slice(0,14).map(a=>({l:a.name,v:a.a,d:nf(2).format(a.s),c:a.s<0?C.red:C.teal})),{max:Math.max(.3,A[0].a)}):'<p class="note">Sin variables comparables.</p>'}<p class="note">Medidas: r de Pearson o punto-biserial para numéricas, η para numérica frente a categórica y V de Cramér entre categóricas. En rojo, relación negativa.</p></div>
+ <div class="card"><h3>Distribución del objetivo</h3>${dist}</div></div>
+ <div class="grid2" style="margin-top:20px">${prof}</div>`;
+}
+function secModelo(rep){
+ if(!S.target)return`<div class="sh"><div><h2>Modelo</h2><p>Elige una variable objetivo para entrenar el modelo.</p></div></div>`;
+ if(S.modelErr)return`<div class="sh"><div><h2>No se pudo entrenar el modelo</h2><p class="err">${esc(S.modelErr)}</p></div></div>`;
+ const R=S.R;if(!R)return'';const D=R.D,cls=S.task==='cls',b=R.best;
+ const cols=cls?(R.K===2?[['auc','AUC'],['acc','Exactitud'],['prec','Precisión'],['rec','Recall'],['f1','F1']]:[['acc','Exactitud'],['bal','Exactitud balanceada'],['f1m','F1 macro']]):[['r2','R²'],['mae','Error absoluto medio'],['rmse','RMSE'],['mape','Error porcentual medio']];
+ const fm=(k,v)=>k==='r2'||k==='auc'?nf(3).format(v):['mae','rmse'].includes(k)?fmt(v):pct(v,1);
+ const table=`<div class="scroll"><table class="mt"><thead><tr><th>Modelo</th>${cols.map(c=>`<th class="n">${c[1]}</th>`).join('')}</tr></thead><tbody>${R.models.map(m=>`<tr><td>${m===b?'<b>'+esc(m.name)+'</b> <span class="tag t-cat">mejor</span>':esc(m.name)}</td>${cols.map(c=>`<td class="n${m===b?' best':''}">${isFinite(m.m[c[0]])?fm(c[0],m.m[c[0]]):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const main=cls?(R.K===2?`<div class="card"><h3>Curva ROC · ${esc(b.short)}</h3><p class="sub">Cuanto más se pega a la esquina superior izquierda, mejor separa las clases.</p>${rocSVG(b.m.roc)}</div>`:'')+`<div class="card"><h3>Matriz de confusión · ${esc(b.short)}</h3><p class="sub">Filas: valor real. Columnas: lo que predijo el modelo${R.K===2?`, con umbral ${nf(2).format(b.thr)}`:''}.</p>${cmTable(b.m,D.classes)}</div>`
+  :`<div class="card"><h3>Real frente a predicción · ${esc(b.short)}</h3><p class="sub">Los puntos sobre la diagonal amarilla son predicciones exactas.</p>${scatterSVG(D.yte,b.m.yp)}</div>`;
+ const imp=R.imp.length?bars(R.imp.slice(0,12).map(x=>({l:x.name,v:x.v,d:nf(3).format(x.v)})),{col:C.yel}):'<p class="note">Sin importancias.</p>';
+ return`<div class="sh"><div><h2>${esc(b.name)} gana con ${cls?(R.K===2?`AUC ${nf(3).format(b.m.auc)}`:`F1 macro ${nf(3).format(b.m.f1m)}`):`R² ${nf(3).format(b.m.r2)}`}</h2><p>Entrené con ${fmt(D.Xtr.length,0)} filas y evalué con ${fmt(D.Xte.length,0)} que el modelo no vio (división ${cls?'estratificada ':''}80/20, semilla fija). ${D.sampled?`Usé una muestra aleatoria de ${fmt(D.nUsed,0)} de ${fmt(D.total,0)} filas. `:''}${D.feats.length} variables de entrada${D.excluded.length?`; quedaron fuera ${D.excluded.map(x=>'«'+esc(x)+'»').join(', ')} por ser identificadores, fechas o texto libre`:''}.</p></div>${rep?'':'<button class="ghost noprint" id="retrain" type="button">Volver a entrenar</button>'}</div>
+ ${table}
+ <div class="grid2" style="margin-top:20px">${main}<div class="card"><h3>Importancia de variables</h3><p class="sub">Cuánto empeora ${cls?(R.K===2?'el AUC':'el F1'):'el R²'} del mejor modelo al desordenar cada variable en los datos de prueba.</p>${imp}</div></div>
+ <p class="note">Numéricas: vacíos con la mediana y estandarizadas. Categóricas: las 12 más frecuentes en columnas binarias y el resto como «otros». Todo se ajusta solo con el conjunto de entrenamiento.${cls&&R.K===2?' El umbral de cada modelo se eligió para maximizar F1 sin mirar los datos de prueba (con predicciones fuera de bolsa en el bosque).':''}</p>`;
+}
+function secInforme(){
+ return`<div class="sh"><div><h2>Llévate el proyecto</h2><p>El informe es un solo archivo HTML con todos los gráficos; ábrelo en cualquier navegador o imprímelo a PDF.</p></div></div>
+ <div class="dl"><div class="card"><h3>Informe completo</h3><p>Resumen, perfil, limpieza, exploración, relación con el objetivo y modelo.</p><button id="dl-rep" type="button">Descargar informe HTML</button></div>
+ <div class="card"><h3>Datos limpios</h3><p>${fmt(S.P.n,0)} filas y ${S.P.m} columnas con la limpieza aplicada, en CSV.</p><button id="dl-csv" type="button">Descargar CSV limpio</button></div>
+ <div class="card"><h3>Código en Python</h3><p>Script con pandas y scikit-learn que repite la limpieza y el modelo sobre tu archivo.</p><button id="dl-py" type="button" class="ghost">Copiar código</button></div></div>
+ <p class="msg" id="dlmsg" role="status"></p>
+ <h3 style="margin:22px 0 10px">Script reproducible</h3><pre class="code" id="pycode">${esc(pyCode())}</pre>`;
+}
+function pyCode(){
+ const f=S.raw.name,drop=S.sug.filter(s=>S.sel.has(s.id)&&s.id.startsWith('drop:')).map(s=>s.id.slice(5)),t=S.target,cls=S.task==='cls',ex=S.R?S.R.D.excluded:[];
+ const q=s=>JSON.stringify(s);const rd=f.toLowerCase().endsWith('.xlsx')?`pd.read_excel(${q(f)})`:f.toLowerCase().endsWith('.json')?`pd.read_json(${q(f)})`:`pd.read_csv(${q(f)}, sep=None, engine="python")`;
+ return`# Generado por DD Insight · ${new Date().toLocaleDateString('es-EC')}
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import ${cls?'RandomForestClassifier':'RandomForestRegressor'}
+from sklearn.impute import SimpleImputer
+from sklearn.metrics import ${cls?'classification_report, roc_auc_score':'mean_absolute_error, r2_score'}
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+df = ${rd}
+df = df.drop_duplicates()
+${drop.length?`df = df.drop(columns=${q(drop)})\n`:''}${t?`df = df.dropna(subset=[${q(t)}])
+
+y = df[${q(t)}]${cls?'.astype(str)':''}
+X = df.drop(columns=[${q(t)}${ex.length?', '+ex.map(q).join(', '):''}])
+num = X.select_dtypes("number").columns
+cat = X.columns.difference(num)
+
+prep = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("esc", StandardScaler())]), num),
+    ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore", max_categories=13))]), cat),
+])
+modelo = Pipeline([("prep", prep), ("rf", ${cls?'RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=42)':'RandomForestRegressor(n_estimators=300, random_state=42)'})])
+
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42${cls?', stratify=y':''})
+modelo.fit(X_tr, y_tr)
+pred = modelo.predict(X_te)
+${cls?`print(classification_report(y_te, pred))
+if y.nunique() == 2:
+    pos = ${q(S.R&&S.R.pos>=0?S.R.D.classes[S.R.pos]:'')} or modelo.classes_[1]
+    prob = modelo.predict_proba(X_te)[:, list(modelo.classes_).index(pos)]
+    print("AUC:", round(roc_auc_score(y_te == pos, prob), 3))`:`print("R2:", round(r2_score(y_te, pred), 3), "MAE:", round(mean_absolute_error(y_te, pred), 2))`}
+`:'print(df.describe(include="all"))\n'}`;
+}
+
+/* ============ informe descargable ============ */
+function reportHTML(){
+ const css=document.querySelector('style').textContent,logo=document.querySelector('.brand svg').outerHTML,d=new Date().toLocaleString('es-EC');
+ const sec=(id,h)=>`<section class="s" id="${id}"><div class="wrap">${h}</div></section>`;
+ return`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe · ${esc(S.raw.name)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800;900&family=Red+Hat+Text:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet"><style>${css}</style></head><body class="report">
+<header class="top"><div class="wrap"><span class="brand">${logo}<span>Informe de datos <small>${esc(S.raw.name)} · ${esc(d)}</small></span></span></div></header>
+${sec('resumen',secResumen(1))}${sec('perfil',secPerfil(1))}${sec('limpieza',secLimpieza(1))}${sec('exploracion',secExplora(1))}${S.target?sec('objetivo',secObjetivo(1)):''}${S.target?sec('modelo',secModelo(1)):''}
+<section class="s"><div class="wrap"><h2 style="margin-bottom:14px">Código para reproducirlo</h2><pre class="code">${esc(pyCode())}</pre></div></section>
+<footer><div class="wrap"><span>Generado con DD Insight el ${esc(d)}.</span><span>Los resultados son un punto de partida: revisa los supuestos antes de decidir con ellos.</span></div></footer></body></html>`;
+}
+const csvCell=v=>{const s=v??'';return/[",\n\r;]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':s};
+const toCSV=T=>'\uFEFF'+[T.cols,...T.rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+const base=()=>S.raw.name.replace(/\.[^.]+$/,'').replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g,'_').slice(0,60)||'datos';
+let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+async function save(filename,data){
+ const m=$('#dlmsg');
+ if(!DL){m.className='msg err';m.textContent='Esta vista no permite descargar archivos. Abre la herramienta en claude.ai desde un navegador para guardarlos.';return}
+ try{await DL.save({filename,data});m.className='msg';m.textContent=`Listo: ${filename}`}catch(e){m.className='msg err';m.textContent=e&&e.code==='declined'?'Descarga cancelada.':e&&e.code==='rate_limited'?'Ya hay una descarga pendiente; inténtalo en un momento.':'No se pudo descargar el archivo en esta vista.'}
+}
+
+/* ============ flujo ============ */
+const ov=$('#over');
+function prog(p,txt){$('#ov-b').style.width=Math.round(p*100)+'%';if(txt)$('#ov-p').textContent=txt}
+async function modelStage(){
+ S.task=S.target?taskOf(S.P.byName[S.target]):null;S.R=null;S.modelErr='';
+ S.A=S.target&&S.task?associations(S.P,S.target,S.task):[];
+ if(S.target&&S.task){try{S.R=await fitModels(S.P,S.target,S.task,(p,t)=>prog(.45+p*.55,'Entrenando: '+t))}catch(e){S.modelErr=e.message||String(e)}}
+ else if(S.target&&!S.task)S.modelErr='La columna objetivo debe ser numérica o categórica.';
+}
+async function analyze(){
+ ov.classList.add('on');prog(.15,'Limpiando datos');await tick();
+ const acts=S.sug.filter(s=>S.sel.has(s.id));const c=applyClean(S.raw,S.P0,acts,S.target);S.T=c.T;S.log=c.log;
+ prog(.3,'Perfilando datos limpios');await tick();S.P=profile(S.T);
+ prog(.4,'Calculando correlaciones');await tick();S.corr=corrMatrix(S.P);
+ await modelStage();render();ov.classList.remove('on');
+}
+async function start(T){
+ $('#lerr').textContent='';
+ if(T.rows.length>200000){T.rows=T.rows.slice(0,200000);T.note='Se analizan las primeras 200.000 filas.'}
+ S={raw:T};ov.classList.add('on');$('#ov-t').textContent='Analizando '+T.name;prog(.05,'Perfilando columnas');await tick();
+ S.P0=profile(T);S.target=guessTarget(S.P0);S.sug=suggest(S.P0,S.target);S.sel=new Set(S.sug.map(s=>s.id));
+ await analyze();$('#app').classList.remove('hide');$('#nav').classList.remove('hide');$('#feat').classList.add('hide');
+ document.getElementById('resumen').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function render(){
+ $('#r-resumen').innerHTML=secResumen();$('#r-perfil').innerHTML=secPerfil();$('#r-limpieza').innerHTML=secLimpieza();
+ $('#r-explora').innerHTML=secExplora();$('#r-objetivo').innerHTML=secObjetivo();$('#r-modelo').innerHTML=secModelo();$('#r-informe').innerHTML=secInforme();
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id==='file'&&e.target.files[0]){await load(e.target.files[0]);e.target.value=''}
+ if(e.target.matches('#sug input')){const s=S.sug[+e.target.dataset.i];e.target.checked?S.sel.add(s.id):S.sel.delete(s.id)}
+ if(e.target.id==='tsel'){S.target=e.target.value;S.sug=suggest(S.P0,S.target);S.sel=new Set(S.sug.map(s=>s.id));await analyze();document.getElementById('objetivo').scrollIntoView()}
+});
+document.addEventListener('click',async e=>{
+ const id=e.target.closest('button')?.id;if(!id)return;
+ if(id==='demo')start(sampleData());
+ if(id==='reapply'){await analyze();document.getElementById('limpieza').scrollIntoView()}
+ if(id==='none'){S.sel.clear();document.querySelectorAll('#sug input').forEach(i=>i.checked=false)}
+ if(id==='retrain'){ov.classList.add('on');await modelStage();render();ov.classList.remove('on');document.getElementById('modelo').scrollIntoView()}
+ if(id==='dl-rep')save(`informe_${base()}.html`,reportHTML());
+ if(id==='dl-csv')save(`${base()}_limpio.csv`,toCSV(S.T));
+ if(id==='dl-py'){const m=$('#dlmsg');try{await navigator.clipboard.writeText(pyCode());m.className='msg';m.textContent='Código copiado.'}catch(err){const r=document.createRange();r.selectNodeContents($('#pycode'));getSelection().removeAllRanges();getSelection().addRange(r);m.className='msg';m.textContent='Seleccioné el código: cópialo con Ctrl+C.'}}
+});
+async function load(f){try{ov.classList.add('on');$('#ov-t').textContent='Leyendo '+f.name;prog(.02,'Leyendo el archivo');await tick();const T=await readFile(f);await start(T)}catch(err){ov.classList.remove('on');$('#lerr').textContent='No pude leer el archivo: '+(err.message||err)}}
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===dz)dz.classList.remove('on')}));
+document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+window.__dd={sampleData,profile,suggest,applyClean,fitModels,guessTarget,taskOf,associations,corrMatrix,reportHTML,get S(){return S}};
+}
+</script>
+</body>
+</html>

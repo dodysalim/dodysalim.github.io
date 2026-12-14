@@ -1,0 +1,38 @@
+// Medidas DAX para el modelo de DD Insight.
+// En Power BI: selecciona la tabla hechos > Nueva medida > pega una línea > aplica el formato indicado.
+
+// Cuántas filas hay con los filtros actuales.  Formato: #,0
+Total registros = COUNTROWS ( hechos )
+
+// Registros con mora = Sí.  Formato: #,0
+Casos mora = SUM ( hechos[mora_flag] )
+
+// Porcentaje de registros con mora = Sí.  Formato: 0.0%
+Tasa mora = DIVIDE ( [Casos mora], [Total registros] )
+
+// La tasa sin el filtro del gráfico; sirve de línea de referencia.  Formato: 0.0%
+Tasa mora general = CALCULATE ( [Tasa mora], ALLSELECTED ( hechos ) )
+
+// Cuánto se aleja cada segmento del promedio.  Formato: +0.0%;-0.0%;0.0%
+Diferencia vs general = [Tasa mora] - [Tasa mora general]
+
+// Promedio de puntaje_buro.  Formato: #,0.00
+Promedio puntaje_buro = AVERAGE ( hechos[puntaje_buro] )
+
+// Promedio de monto_prestamo.  Formato: #,0.00
+Promedio monto_prestamo = AVERAGE ( hechos[monto_prestamo] )
+
+// Promedio de ingreso_mensual.  Formato: #,0.00
+Promedio ingreso_mensual = AVERAGE ( hechos[ingreso_mensual] )
+
+// Promedio de plazo_meses.  Formato: #,0.00
+Promedio plazo_meses = AVERAGE ( hechos[plazo_meses] )
+
+// Los registros del mes previo al que estás viendo.  Formato: #,0
+Registros mes anterior = CALCULATE ( [Total registros], DATEADD ( dim_fecha[fecha], -1, MONTH ) )
+
+// Cambio frente al mes anterior.  Formato: +0.0%;-0.0%;0.0%
+Variación mensual = DIVIDE ( [Total registros] - [Registros mes anterior], [Registros mes anterior] )
+
+// Acumulado desde el 1 de enero.  Formato: #,0
+Registros acumulados del año = TOTALYTD ( [Total registros], dim_fecha[fecha] )

@@ -1,0 +1,68 @@
+{
+  "nombre": "clientes_credito_ejemplo",
+  "fuente": "datos/bronce/clientes_credito_ejemplo.csv",
+  "generado": "2026-12-13T20:28:33",
+  "objetivo": "mora",
+  "tarea": "clasificacion",
+  "positivo": "Sí",
+  "tipos": {
+    "id_cliente": "id",
+    "fecha_solicitud": "fecha",
+    "edad": "num",
+    "provincia": "cat",
+    "estado_civil": "cat",
+    "tipo_vivienda": "cat",
+    "canal": "cat",
+    "ingreso_mensual": "num",
+    "antiguedad_laboral_anios": "num",
+    "monto_prestamo": "num",
+    "plazo_meses": "num",
+    "puntaje_buro": "num",
+    "num_tarjetas": "num",
+    "pais": "const",
+    "mora": "cat"
+  },
+  "categoricas_numericas": [],
+  "limpieza": {
+    "quitar_filas_sin_objetivo": false,
+    "quitar_duplicados": true,
+    "acotar": {
+      "ingreso_mensual": [
+        334.1,
+        3282.9899999999952
+      ],
+      "monto_prestamo": [
+        1000.0,
+        17315.99999999994
+      ]
+    },
+    "rellenar": {
+      "ingreso_mensual": "mediana",
+      "puntaje_buro": "mediana"
+    },
+    "quitar_columnas": [
+      "pais"
+    ]
+  },
+  "modelo_estrella": {
+    "hechos": "hechos",
+    "clave": "id_cliente",
+    "fecha": "fecha_solicitud",
+    "dimensiones": [
+      "provincia",
+      "estado_civil",
+      "tipo_vivienda",
+      "canal",
+      "mora"
+    ]
+  },
+  "numericas_principales": [
+    "puntaje_buro",
+    "monto_prestamo",
+    "ingreso_mensual",
+    "plazo_meses",
+    "antiguedad_laboral_anios",
+    "num_tarjetas",
+    "edad"
+  ]
+}

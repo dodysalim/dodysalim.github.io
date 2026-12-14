@@ -1,0 +1,44 @@
+{
+  "name": "DD Insight",
+  "dataColors": [
+    "#4FC1C6",
+    "#F7E463",
+    "#3B4FD8",
+    "#E8452C",
+    "#16245A",
+    "#8D97C7",
+    "#2E8C91",
+    "#C9B43A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#0B1433",
+  "tableAccent": "#4FC1C6",
+  "good": "#4FC1C6",
+  "neutral": "#F7E463",
+  "bad": "#E8452C",
+  "maximum": "#4FC1C6",
+  "center": "#FFFFFF",
+  "minimum": "#E8452C",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Bold",
+      "color": "#0B1433"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0B1433"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#16245A"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#3D4566"
+    }
+  }
+}

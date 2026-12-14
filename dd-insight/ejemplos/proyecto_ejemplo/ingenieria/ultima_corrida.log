@@ -1,0 +1,20 @@
+[20:28:33] Proyecto «clientes_credito_ejemplo»
+[20:28:33] Bronce: 1,215 filas y 15 columnas desde datos/bronce/clientes_credito_ejemplo.csv
+[20:28:33]   · Filas duplicadas quitadas: 15
+[20:28:33]   · ingreso_mensual: 24 valores acotados entre 334.1 y 3282.99
+[20:28:33]   · monto_prestamo: 24 valores acotados entre 1000 y 17316
+[20:28:33]   · ingreso_mensual: 71 vacíos rellenados con la mediana (987.0)
+[20:28:33]   · puntaje_buro: 42 vacíos rellenados con la mediana (655.0)
+[20:28:33]   · Columnas quitadas: pais
+[20:28:33] Plata: 1,200 filas y 14 columnas
+[20:28:33] Oro: dim_provincia (7), dim_estado_civil (4), dim_tipo_vivienda (3), dim_canal (3), dim_mora (2), dim_fecha (520), hechos (1,200) → datos/almacen.sqlite
+[20:28:33]   ✔ Columnas esperadas en el archivo: Están todas
+[20:28:33]   ✔ Objetivo sin vacíos: 0 vacíos en mora
+[20:28:33]   ✔ Sin filas duplicadas en plata: 0 duplicadas
+[20:28:33]   ✔ Columnas rellenadas sin vacíos: 0 vacíos en 2 columnas
+[20:28:33]   ✔ Valores acotados dentro del rango: 0 fuera de rango
+[20:28:33]   ✔ Llave de hechos única: Llave: id_cliente
+[20:28:33]   ✔ Hechos conservan todas las filas de plata: 1200 de 1200
+[20:28:33]   ✔ Integridad referencial hechos → dimensiones: 0 llaves sin dimensión; 0 errores en SQLite
+[20:28:33]   ✔ Fechas dentro del calendario: 0 fechas sin calendario
+[20:28:33] Listo en 0.1 s

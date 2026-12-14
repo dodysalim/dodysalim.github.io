@@ -1,0 +1,101 @@
+{
+  "ejecutado": "2026-12-13T20:28:33",
+  "segundos": 0.11,
+  "capas": {
+    "bronce": {
+      "archivo": "datos/bronce/clientes_credito_ejemplo.csv",
+      "filas": 1215,
+      "columnas": 15
+    },
+    "plata": {
+      "archivo": "datos/plata/datos_limpios.csv",
+      "filas": 1200,
+      "columnas": 14
+    },
+    "oro": {
+      "dim_provincia": {
+        "archivo": "datos/oro/dim_provincia.csv",
+        "filas": 7
+      },
+      "dim_estado_civil": {
+        "archivo": "datos/oro/dim_estado_civil.csv",
+        "filas": 4
+      },
+      "dim_tipo_vivienda": {
+        "archivo": "datos/oro/dim_tipo_vivienda.csv",
+        "filas": 3
+      },
+      "dim_canal": {
+        "archivo": "datos/oro/dim_canal.csv",
+        "filas": 3
+      },
+      "dim_mora": {
+        "archivo": "datos/oro/dim_mora.csv",
+        "filas": 2
+      },
+      "dim_fecha": {
+        "archivo": "datos/oro/dim_fecha.csv",
+        "filas": 520
+      },
+      "hechos": {
+        "archivo": "datos/oro/hechos.csv",
+        "filas": 1200
+      }
+    }
+  },
+  "limpieza": [
+    "Filas duplicadas quitadas: 15",
+    "ingreso_mensual: 24 valores acotados entre 334.1 y 3282.99",
+    "monto_prestamo: 24 valores acotados entre 1000 y 17316",
+    "ingreso_mensual: 71 vacíos rellenados con la mediana (987.0)",
+    "puntaje_buro: 42 vacíos rellenados con la mediana (655.0)",
+    "Columnas quitadas: pais"
+  ],
+  "validaciones": [
+    {
+      "validacion": "Columnas esperadas en el archivo",
+      "ok": true,
+      "detalle": "Están todas"
+    },
+    {
+      "validacion": "Objetivo sin vacíos",
+      "ok": true,
+      "detalle": "0 vacíos en mora"
+    },
+    {
+      "validacion": "Sin filas duplicadas en plata",
+      "ok": true,
+      "detalle": "0 duplicadas"
+    },
+    {
+      "validacion": "Columnas rellenadas sin vacíos",
+      "ok": true,
+      "detalle": "0 vacíos en 2 columnas"
+    },
+    {
+      "validacion": "Valores acotados dentro del rango",
+      "ok": true,
+      "detalle": "0 fuera de rango"
+    },
+    {
+      "validacion": "Llave de hechos única",
+      "ok": true,
+      "detalle": "Llave: id_cliente"
+    },
+    {
+      "validacion": "Hechos conservan todas las filas de plata",
+      "ok": true,
+      "detalle": "1200 de 1200"
+    },
+    {
+      "validacion": "Integridad referencial hechos → dimensiones",
+      "ok": true,
+      "detalle": "0 llaves sin dimensión; 0 errores en SQLite"
+    },
+    {
+      "validacion": "Fechas dentro del calendario",
+      "ok": true,
+      "detalle": "0 fechas sin calendario"
+    }
+  ]
+}

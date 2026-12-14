@@ -6,7 +6,7 @@
 
 [Ver portafolio](https://dodysalim.github.io/) · [GitHub](https://github.com/dodysalim) · [LinkedIn](https://www.linkedin.com/in/dody-duenas/)
 
-Sitio estático con 13 proyectos (5 Henry, 4 No Country y 4 personales) de Henry, No Country y proyectos personales. Incluye búsqueda por nombre o tecnología, filtros por origen, español/inglés, enlaces Power BI y análisis interactivo de agregados bancarios.
+Sitio estático con 14 proyectos (5 Henry, 4 No Country y 5 personales) de Henry, No Country y proyectos personales. Incluye búsqueda por nombre o tecnología, filtros por origen, español/inglés, enlaces Power BI y análisis interactivo de agregados bancarios.
 
 ## Módulo 4 de Henry
 
@@ -58,3 +58,6 @@ La página inicial destaca Cliente360, KrioMetrics y ConversaAI. El botón de de
 
 
 **KrioMetrics HTML:** [Español](https://dodysalim.github.io/refrigerant-gas-dashboard/web/?ui=es) · [English](https://dodysalim.github.io/refrigerant-gas-dashboard/web/?ui=en) · [Código](https://github.com/dodysalim/refrigerant-gas-dashboard). Incluye 55 fichas, calculadora P-T, comparador, ciclo y modelo estrella.
+
+
+**DD Insight:** [Herramienta en línea](https://dodysalim.github.io/dd-insight/) · [Código y guía](dd-insight/README.md). Sube un archivo de datos y genera limpieza, EDA, modelo, ETL a SQLite, reporte Excel, kit de Power BI y notebook.
