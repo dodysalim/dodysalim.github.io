@@ -96,7 +96,8 @@ proyecto_credito/
 │   ├── medidas.dax               medidas DAX con formato (tasas, promedios, variación mensual, acumulado del año)
 │   └── tema_dd.json              tema de colores DD
 ├── python/eda.ipynb              EDA con markdown en cada paso, ya ejecutado
-└── informe/informe.html          informe automático y modelo.joblib
+├── ml/                           proyecto de machine learning listo para producción (ver abajo)
+└── informe/informe.html          informe automático
 ```
 
 - **Ingeniería de datos**: arquitectura medallón (bronce, plata, oro). `python ingenieria/etl.py` reproduce todo desde el archivo original y corre validaciones (llave única, integridad referencial, sin duplicados, rangos, calendario); si una falla, termina con error. Si reemplazas el archivo de bronce por uno nuevo con las mismas columnas, lo procesa igual.
@@ -107,6 +108,41 @@ proyecto_credito/
 Desde Python: `dd.crear_proyecto("clientes.csv", "proyecto_credito", objetivo="mora")`.
 
 `ejemplos/proyecto_ejemplo/` es el resultado de este comando con los datos de ejemplo.
+
+## Machine learning completo
+
+Si indicas `--objetivo`, el proyecto trae una carpeta `ml/` con todo el ciclo de un modelo:
+
+```bash
+pip install "ddinsight[notebook,api] @ git+https://github.com/dodysalim/dodysalim.github.io.git#subdirectory=dd-insight"
+ddinsight proyecto clientes.csv --objetivo mora --salida proyecto_credito
+```
+
+```
+ml/
+├── README_ML.md                  resultados explicados y cómo usar cada parte
+├── config_ml.json                objetivo, variables, partición, búsqueda y umbral (editable)
+├── src/entrenar.py               búsqueda de hiperparámetros con validación cruzada y comparación de modelos
+├── src/predecir.py               predicción para datos nuevos, con validación de columnas
+├── src/monitoreo.py              deriva de datos (PSI) y métricas actuales
+├── src/api.py                    API con FastAPI: /salud, /modelo y /predecir
+├── tests/test_modelo.py          pruebas automáticas del modelo y la API
+├── notebooks/modelado.ipynb      notebook del modelado con markdown, ya ejecutado
+├── modelos/                      modelo.joblib, metadatos, referencia y TARJETA_MODELO.md
+├── reportes/                     comparación, métricas con intervalos, importancia, segmentos, umbral y predicciones
+├── figuras/                      nueve gráficos: ROC, PR, calibración, matriz, importancia, dependencia parcial, curva de aprendizaje y más
+├── experimentos/registro.csv     una fila por entrenamiento, para comparar corridas
+├── Dockerfile                    para desplegar la API
+└── requirements_ml.txt
+```
+
+- **Modelado**: detecta si es clasificación binaria, multiclase o regresión. Compara un modelo lineal, bosque aleatorio y gradient boosting con búsqueda aleatoria de hiperparámetros y validación cruzada contra una línea base, y elige por validación cruzada, no por la prueba.
+- **Umbral**: en clasificación binaria lo elige con predicciones fuera de muestra (por F1 o por recall mínimo).
+- **Evaluación honesta**: métricas de prueba con intervalos de confianza del 95 % por remuestreo, calibración y errores por segmento.
+- **Explicación**: importancia por permutación, dependencia parcial y curva de aprendizaje.
+- **Producción**: `python ml/src/predecir.py nuevos.csv`, `python ml/src/monitoreo.py nuevos.csv`, `uvicorn api:app --app-dir ml/src` y `pytest ml/tests`. Para reentrenar: `python ml/src/entrenar.py` (opciones `--particion temporal` y `--rapido`).
+
+Usa `--sin-ml` para omitirlo o `--ml-rapido` para una búsqueda más corta.
 
 ## Ejemplo incluido
 

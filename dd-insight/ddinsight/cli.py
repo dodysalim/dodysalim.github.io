@@ -22,12 +22,14 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--semilla", type=int, default=42)
     a.add_argument("--muestra", type=int, default=50000, help="Máximo de filas para entrenar (0 = todas)")
 
-    pr = sub.add_parser("proyecto", help="Proyecto completo: ETL (bronce/plata/oro + SQLite), Excel, Power BI, notebook EDA e informe")
+    pr = sub.add_parser("proyecto", help="Proyecto completo: ETL (bronce/plata/oro + SQLite), Excel, Power BI, notebook EDA, machine learning e informe")
     pr.add_argument("archivo", help="CSV, TSV, Excel, JSON o Parquet")
     pr.add_argument("-o", "--objetivo", default="auto", help='Columna a predecir ("auto" la adivina; "ninguno" solo explora)')
     pr.add_argument("-s", "--salida", default="proyecto_ddinsight", help="Carpeta del proyecto (debe estar vacía o no existir)")
     pr.add_argument("--sin-ejecutar", action="store_true", help="No ejecutar el notebook (más rápido)")
     pr.add_argument("--semilla", type=int, default=42)
+    pr.add_argument("--sin-ml", action="store_true", help="No generar la carpeta ml/ (machine learning)")
+    pr.add_argument("--ml-rapido", action="store_true", help="Búsqueda de hiperparámetros más corta")
 
     e = sub.add_parser("ejemplo", help="Crea un CSV de ejemplo para probar la herramienta")
     e.add_argument("-s", "--salida", default="clientes_credito_ejemplo.csv")
@@ -45,12 +47,16 @@ def main(argv: list[str] | None = None) -> int:
         objetivo = None if args.objetivo.lower() in ("ninguno", "none", "") else args.objetivo
         try:
             r = crear_proyecto(args.archivo, args.salida, objetivo=objetivo, semilla=args.semilla,
-                               ejecutar_notebook=not args.sin_ejecutar, verbose=True)
+                               ejecutar_notebook=not args.sin_ejecutar, verbose=True,
+                               ml=not args.sin_ml, ml_rapido=args.ml_rapido)
         except (FileNotFoundError, FileExistsError, KeyError, ValueError, RuntimeError) as err:
             print(f"Error: {err}", file=sys.stderr)
             return 1
         v = r["calidad"]["validaciones"]
         print(f"\nValidaciones: {sum(x['ok'] for x in v)} de {len(v)} pasan")
+        if r.get("ml"):
+            mt = r["ml"]["metadatos"]
+            print(f"Machine learning: {mt['modelo']} · " + ", ".join(f"{k} {v:.3f}" for k, v in list(mt["metricas_prueba"].items())[:4]))
         print(f"Listo en {time.time() - t0:.1f} s. Empieza por {args.salida}/README.md")
         return 0
 

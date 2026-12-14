@@ -1,0 +1,44 @@
+{
+  "nombre": "clientes_credito_ejemplo",
+  "datos": "datos/plata/datos_limpios.csv",
+  "objetivo": "mora",
+  "tarea": "clasificacion",
+  "positivo": "Sí",
+  "numericas": [
+    "edad",
+    "ingreso_mensual",
+    "antiguedad_laboral_anios",
+    "monto_prestamo",
+    "plazo_meses",
+    "puntaje_buro",
+    "num_tarjetas"
+  ],
+  "categoricas": [
+    "provincia",
+    "estado_civil",
+    "tipo_vivienda",
+    "canal"
+  ],
+  "fechas": [
+    "fecha_solicitud"
+  ],
+  "fecha_referencia": "2025-01-01",
+  "excluidas": {
+    "id_cliente": "identificador"
+  },
+  "semilla": 42,
+  "prueba": 0.2,
+  "cv": 5,
+  "particion": "aleatoria",
+  "busqueda_iteraciones": 12,
+  "max_filas": 300000,
+  "max_filas_busqueda": 20000,
+  "criterio_umbral": "f1",
+  "recall_minimo": 0.7,
+  "curva_aprendizaje": true,
+  "_ayuda": {
+    "particion": "aleatoria o temporal (temporal deja las fechas más recientes para prueba)",
+    "criterio_umbral": "f1 (equilibrio) o recall (asegura recall_minimo y maximiza la precisión)",
+    "busqueda_iteraciones": "combinaciones de hiperparámetros por modelo; más es más lento y a veces mejor"
+  }
+}

@@ -79,7 +79,7 @@ def test_proyecto_completo(tmp_path):
 
     fuente = tmp_path / "clientes.csv"
     dd.datos_ejemplo(400, semilla=3).to_csv(fuente, index=False)
-    r = crear_proyecto(fuente, tmp_path / "proy", objetivo="mora", ejecutar_notebook=False)
+    r = crear_proyecto(fuente, tmp_path / "proy", objetivo="mora", ejecutar_notebook=False, ml_rapido=True)
     raiz = r["carpeta"]
     assert all(v["ok"] for v in r["calidad"]["validaciones"])
     plata = leer_plata(raiz, r["config"])
@@ -104,8 +104,32 @@ def test_etl_es_reproducible(tmp_path):
 
     fuente = tmp_path / "datos.csv"
     dd.datos_ejemplo(300, semilla=5).to_csv(fuente, index=False)
-    r = crear_proyecto(fuente, tmp_path / "p", objetivo="ingreso_mensual", ejecutar_notebook=False)
+    r = crear_proyecto(fuente, tmp_path / "p", objetivo="ingreso_mensual", ejecutar_notebook=False, ml=False)
     antes = (r["carpeta"] / "datos/oro/hechos.csv").read_text(encoding="utf-8")
     corrida = subprocess.run([sys.executable, str(r["carpeta"] / "ingenieria/etl.py")], capture_output=True, text=True)
     assert corrida.returncode == 0, corrida.stderr
     assert (r["carpeta"] / "datos/oro/hechos.csv").read_text(encoding="utf-8") == antes
+
+
+def test_proyecto_ml(tmp_path):
+    """La carpeta ml/ entrena, supera a la referencia, predice y pasa sus propias pruebas."""
+    import json
+    import subprocess
+    import sys
+
+    from ddinsight import datos_ejemplo
+    from ddinsight.proyecto import crear_proyecto
+
+    fuente = tmp_path / "creditos.csv"
+    datos_ejemplo(600).to_csv(fuente, index=False)
+    r = crear_proyecto(fuente, tmp_path / "ml_proy", objetivo="mora", ejecutar_notebook=False, ml_rapido=True)
+    ml = r["carpeta"] / "ml"
+    meta = json.loads((ml / "modelos/metadatos.json").read_text(encoding="utf-8"))
+    assert meta["tarea"] == "clasificacion" and meta["umbral"] is not None
+    assert meta["metricas_prueba"]["auc"] > 0.6
+    for archivo in ("README_ML.md", "Dockerfile", "src/api.py", "modelos/TARJETA_MODELO.md",
+                    "reportes/umbral.csv", "experimentos/registro.csv", "notebooks/modelado.ipynb"):
+        assert (ml / archivo).exists(), archivo
+    pruebas = subprocess.run([sys.executable, "-m", "pytest", "ml/tests", "-q", "-p", "no:cacheprovider"],
+                             capture_output=True, text=True, cwd=r["carpeta"])
+    assert pruebas.returncode == 0, pruebas.stdout[-2000:]

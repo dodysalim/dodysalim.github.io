@@ -1,7 +1,7 @@
 {
   "nombre": "clientes_credito_ejemplo",
   "fuente": "datos/bronce/clientes_credito_ejemplo.csv",
-  "generado": "2026-12-13T20:28:33",
+  "generado": "2026-12-14T14:39:03",
   "objetivo": "mora",
   "tarea": "clasificacion",
   "positivo": "Sí",

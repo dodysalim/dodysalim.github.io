@@ -1,6 +1,6 @@
 # Proyecto de datos: clientes_credito_ejemplo
 
-Generado con DD Insight el 13/12/2026. Parte de `datos/bronce/clientes_credito_ejemplo.csv` (1.215 filas y 15 columnas) y llega a un modelo estrella, un reporte en Excel, un kit para Power BI, un notebook de EDA y un informe HTML.
+Generado con DD Insight el 14/12/2026. Parte de `datos/bronce/clientes_credito_ejemplo.csv` (1.215 filas y 15 columnas) y llega a un modelo estrella, un reporte en Excel, un kit para Power BI, un notebook de EDA y un informe HTML.
 
 ## Resultados principales
 
@@ -24,6 +24,7 @@ excel/reporte.xlsx      reporte con fórmulas y gráficos
 powerbi/                guía, consultas Power Query, medidas DAX y tema
 python/eda.ipynb        análisis exploratorio explicado paso a paso
 informe/informe.html    informe automático
+ml/                    proyecto de machine learning: entrenamiento, predicción, API, pruebas y monitoreo
 ```
 
 ## 1. Ingeniería de datos
@@ -76,5 +77,16 @@ jupyter notebook python/eda.ipynb
 ## Objetivo del análisis
 
 Se analizó `mora` como variable objetivo (clasificacion). El mejor modelo fue **Regresión logística**.
+
+## 5. Machine learning
+
+`ml/` es un proyecto de machine learning completo para predecir `mora`: búsqueda de hiperparámetros con validación cruzada, umbral elegido sin tocar la prueba, intervalos de confianza, explicación del modelo, análisis por segmento, scripts de entrenamiento y predicción, API con FastAPI, pruebas, Docker y monitoreo de deriva.
+
+- Modelo elegido: **Regresión logística**.
+- auc en prueba: 0,820
+- f1 en prueba: 0,619
+- recall en prueba: 0,767
+
+Empieza por `ml/README_ML.md` y `ml/notebooks/modelado.ipynb`.
 
 Calidad de datos: 98/100 al inicio y 100/100 después de la limpieza.

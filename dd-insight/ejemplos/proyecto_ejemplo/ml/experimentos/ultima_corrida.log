@@ -1,0 +1,24 @@
+1. Leyendo datos
+   1.200 filas · 11 numéricas · 4 categóricas
+2. Separando entrenamiento y prueba
+   entrenamiento 960 · prueba 240
+3. Buscando hiperparámetros (12 combinaciones por modelo, CV de 5 pliegues)
+   Regresión logística    AUC 0.8083 ± 0.0249
+   Bosque aleatorio       AUC 0.7927 ± 0.0337
+   Gradient boosting      AUC 0.7785 ± 0.0231
+   Elegido: Regresión logística
+4. Entrenando el modelo elegido con todo el entrenamiento
+   Umbral elegido con predicciones fuera de pliegue: 0.51
+5. Evaluando en prueba
+   auc                    0.8204  (IC95 0.758–0.877)
+   auc_pr                 0.6916  (IC95 0.582–0.798)
+   f1                     0.6188  (IC95 0.519–0.696)
+   recall                 0.7671  (IC95 0.669–0.857)
+   precision              0.5185  (IC95 0.419–0.607)
+   exactitud_balanceada   0.7279
+   exactitud              0.7125
+   f1_macro               0.6940
+   brier                  0.1828
+6. Explicando el modelo
+7. Guardando el modelo y los reportes
+Listo en 20.4 s. Modelo: ml/modelos/modelo.joblib · Tarjeta: ml/modelos/TARJETA_MODELO.md

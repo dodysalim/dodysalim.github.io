@@ -17,6 +17,7 @@ Estructura que genera:
       powerbi/                      consultas Power Query, medidas DAX, tema y guía paso a paso
       python/eda.ipynb              EDA explicado con markdown, ya ejecutado
       informe/informe.html          informe automático de DD Insight
+      ml/                           machine learning: entrenar, predecir, API, pruebas y deriva
 """
 from __future__ import annotations
 
@@ -39,9 +40,10 @@ CUERPO_ETL = Path(__file__).with_name("_etl_cuerpo.py")
 
 def crear_proyecto(fuente: str | Path | pd.DataFrame, salida: str | Path = "proyecto_ddinsight",
                    objetivo: str | None = "auto", semilla: int = 42, ejecutar_notebook: bool = True,
-                   nombre: str | None = None, verbose: bool = False) -> dict:
+                   nombre: str | None = None, verbose: bool = False, ml: bool = True,
+                   ml_rapido: bool = False) -> dict:
     """Genera el proyecto completo y devuelve un resumen con las rutas creadas."""
-    from . import proyecto_cuaderno, proyecto_excel, proyecto_powerbi
+    from . import proyecto_cuaderno, proyecto_excel, proyecto_ml, proyecto_powerbi
 
     log = print if verbose else (lambda *a, **k: None)
     raiz = Path(salida)
@@ -92,10 +94,14 @@ def crear_proyecto(fuente: str | Path | pd.DataFrame, salida: str | Path = "proy
     proyecto_powerbi.crear(raiz / "powerbi", cfg, oro, res)
     log("· Notebook de EDA" + (" (ejecutándolo)" if ejecutar_notebook else ""))
     proyecto_cuaderno.crear(raiz / "python/eda.ipynb", cfg, res, ejecutar=ejecutar_notebook)
+    resultado_ml = None
+    if ml:
+        resultado_ml = proyecto_ml.crear(raiz, cfg, plata, semilla=semilla, ejecutar_notebook=ejecutar_notebook,
+                                         rapido=ml_rapido, log=log)
     (raiz / "requirements.txt").write_text("pandas>=2.0\nnumpy>=1.24\nscikit-learn>=1.3\nmatplotlib>=3.7\n"
                                            "openpyxl>=3.1\njupyter\n", encoding="utf-8")
-    (raiz / "README.md").write_text(readme(cfg, res, calidad, oro), encoding="utf-8")
-    return {"carpeta": raiz, "config": cfg, "calidad": calidad, "resultado": res}
+    (raiz / "README.md").write_text(readme(cfg, res, calidad, oro, resultado_ml), encoding="utf-8")
+    return {"carpeta": raiz, "config": cfg, "calidad": calidad, "resultado": res, "ml": resultado_ml}
 
 
 # ── Configuración que lee la canalización ───────────────────────────────────
@@ -234,7 +240,7 @@ def _md(texto: str) -> str:
     return texto.replace("<b>", "**").replace("</b>", "**")
 
 
-def readme(cfg: dict, res: dict, calidad: dict, oro: dict) -> str:
+def readme(cfg: dict, res: dict, calidad: dict, oro: dict, resultado_ml: dict | None = None) -> str:
     p0, p = res["perfil_inicial"], res["perfil"]
     est, obj = cfg["modelo_estrella"], cfg.get("objetivo")
     ok = sum(v["ok"] for v in calidad["validaciones"])
@@ -255,7 +261,9 @@ def readme(cfg: dict, res: dict, calidad: dict, oro: dict) -> str:
         "excel/reporte.xlsx      reporte con fórmulas y gráficos",
         "powerbi/                guía, consultas Power Query, medidas DAX y tema",
         "python/eda.ipynb        análisis exploratorio explicado paso a paso",
-        "informe/informe.html    informe automático", "```", "",
+        "informe/informe.html    informe automático",
+        *(["ml/                    proyecto de machine learning: entrenamiento, predicción, API, pruebas y monitoreo"] if resultado_ml else []),
+        "```", "",
         "## 1. Ingeniería de datos", "",
         "La canalización sigue la arquitectura medallón: **bronce** guarda el archivo tal como llegó, "
         "**plata** tiene los datos tipados y limpios, y **oro** organiza todo en un modelo estrella.", "",
@@ -284,5 +292,16 @@ def readme(cfg: dict, res: dict, calidad: dict, oro: dict) -> str:
         lineas += ["## Objetivo del análisis", "",
                    f"Se analizó `{obj}` como variable objetivo ({res.get('tarea') or 'sin modelo'})."
                    + (f" El mejor modelo fue **{m.mejor}**." if m is not None else ""), ""]
+    if resultado_ml:
+        mt = resultado_ml["metadatos"]
+        claves = [k for k in ("auc", "f1", "recall", "f1_macro", "r2", "mae") if k in mt["metricas_prueba"]][:3]
+        lineas += ["## 5. Machine learning", "",
+                   f"`ml/` es un proyecto de machine learning completo para predecir `{obj}`: búsqueda de hiperparámetros con "
+                   "validación cruzada, " + ("umbral elegido sin tocar la prueba, " if mt.get("umbral") is not None else "")
+                   + "intervalos de confianza, explicación del modelo, análisis por segmento, scripts de entrenamiento y "
+                   "predicción, API con FastAPI, pruebas, Docker y monitoreo de deriva.", "",
+                   f"- Modelo elegido: **{mt['modelo']}**.",
+                   *[f"- {k} en prueba: {mt['metricas_prueba'][k]:.3f}".replace(".", ",") for k in claves], "",
+                   "Empieza por `ml/README_ML.md` y `ml/notebooks/modelado.ipynb`.", ""]
     lineas += [f"Calidad de datos: {p0.calidad}/100 al inicio y {p.calidad}/100 después de la limpieza.", ""]
     return "\n".join(lineas)

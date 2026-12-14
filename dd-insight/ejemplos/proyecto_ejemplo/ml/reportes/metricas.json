@@ -1,0 +1,54 @@
+{
+  "prueba": {
+    "auc": 0.8203592814371258,
+    "auc_pr": 0.6915768172566179,
+    "f1": 0.6187845303867403,
+    "recall": 0.7671232876712328,
+    "precision": 0.5185185185185185,
+    "exactitud_balanceada": 0.7278730210811254,
+    "exactitud": 0.7125,
+    "f1_macro": 0.6940076498087548,
+    "brier": 0.1827978524127942
+  },
+  "intervalos_95": {
+    "auc": [
+      0.7580094818376069,
+      0.8770563738834444
+    ],
+    "auc_pr": [
+      0.5824460768069016,
+      0.798316051586207
+    ],
+    "f1": [
+      0.5193610097976114,
+      0.6958855455343603
+    ],
+    "recall": [
+      0.6690298507462686,
+      0.8572115384615383
+    ],
+    "precision": [
+      0.41887581168831167,
+      0.6073874061718098
+    ]
+  },
+  "referencia": {
+    "f1": 0.0,
+    "recall": 0.0,
+    "precision": 0.0,
+    "exactitud_balanceada": 0.5,
+    "exactitud": 0.6958333333333333,
+    "f1_macro": 0.4103194103194103
+  },
+  "figuras": [
+    "01_comparacion_modelos.png",
+    "02_roc.png",
+    "03_precision_recall.png",
+    "04_umbral.png",
+    "05_calibracion.png",
+    "06_matriz_confusion.png",
+    "07_importancia.png",
+    "08_dependencia_parcial.png",
+    "09_curva_aprendizaje.png"
+  ]
+}

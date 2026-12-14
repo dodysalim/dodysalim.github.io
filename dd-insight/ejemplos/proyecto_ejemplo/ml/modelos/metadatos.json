@@ -1,0 +1,87 @@
+{
+  "proyecto": "clientes_credito_ejemplo",
+  "objetivo": "mora",
+  "tarea": "clasificacion",
+  "modelo": "Regresión logística",
+  "metrica_cv": "AUC",
+  "cv_media": 0.8082968921645513,
+  "clases": [
+    "No",
+    "Sí"
+  ],
+  "positivo": "Sí",
+  "umbral": 0.51,
+  "entradas": [
+    "edad",
+    "ingreso_mensual",
+    "antiguedad_laboral_anios",
+    "monto_prestamo",
+    "plazo_meses",
+    "puntaje_buro",
+    "num_tarjetas",
+    "provincia",
+    "estado_civil",
+    "tipo_vivienda",
+    "canal",
+    "fecha_solicitud"
+  ],
+  "columnas_modelo": [
+    "edad",
+    "ingreso_mensual",
+    "antiguedad_laboral_anios",
+    "monto_prestamo",
+    "plazo_meses",
+    "puntaje_buro",
+    "num_tarjetas",
+    "fecha_solicitud__anio",
+    "fecha_solicitud__mes",
+    "fecha_solicitud__dia_semana",
+    "fecha_solicitud__dias",
+    "provincia",
+    "estado_civil",
+    "tipo_vivienda",
+    "canal"
+  ],
+  "metricas_prueba": {
+    "auc": 0.8203592814371258,
+    "auc_pr": 0.6915768172566179,
+    "f1": 0.6187845303867403,
+    "recall": 0.7671232876712328,
+    "precision": 0.5185185185185185,
+    "exactitud_balanceada": 0.7278730210811254,
+    "exactitud": 0.7125,
+    "f1_macro": 0.6940076498087548,
+    "brier": 0.1827978524127942
+  },
+  "intervalos_95": {
+    "auc": [
+      0.7580094818376069,
+      0.8770563738834444
+    ],
+    "auc_pr": [
+      0.5824460768069016,
+      0.798316051586207
+    ],
+    "f1": [
+      0.5193610097976114,
+      0.6958855455343603
+    ],
+    "recall": [
+      0.6690298507462686,
+      0.8572115384615383
+    ],
+    "precision": [
+      0.41887581168831167,
+      0.6073874061718098
+    ]
+  },
+  "referencia_prueba": "F1 macro 0.410",
+  "filas_entrenamiento": 960,
+  "filas_prueba": 240,
+  "datos": "datos/plata/datos_limpios.csv",
+  "huella_datos": "b11d62563c5c",
+  "sklearn": "1.10.0",
+  "python": "3.13.18",
+  "entrenado": "2026-12-14T14:39:36",
+  "segundos": 20.4
+}

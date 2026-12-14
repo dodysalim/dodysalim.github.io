@@ -703,7 +703,14 @@ function secInforme(){
  <div class="card"><h3>Datos limpios</h3><p>${fmt(S.P.n,0)} filas y ${S.P.m} columnas con la limpieza aplicada, en CSV.</p><button id="dl-csv" type="button">Descargar CSV limpio</button></div>
  <div class="card"><h3>Código en Python</h3><p>Script con pandas y scikit-learn que repite la limpieza y el modelo sobre tu archivo.</p><button id="dl-py" type="button" class="ghost">Copiar código</button></div></div>
  <p class="msg" id="dlmsg" role="status"></p>
+ <div class="card" style="margin-top:16px"><h3>Proyecto completo con machine learning</h3><p>En tu computadora, con Python, DD Insight arma todo el proyecto desde este mismo archivo: ingeniería de datos con SQLite, Excel, kit de Power BI, notebooks explicados y un proyecto de machine learning con búsqueda de hiperparámetros, umbral, intervalos de confianza, explicación del modelo, API, pruebas, Docker y monitoreo de deriva. Mira el <a href="https://github.com/dodysalim/dodysalim.github.io/tree/main/dd-insight/ejemplos/proyecto_ejemplo" target="_blank" rel="noopener" style="color:var(--yel)">proyecto de ejemplo</a>.</p>
+ <pre class="code" id="cmdcode">${esc(cmdCode())}</pre><button id="dl-cmd" type="button" class="ghost">Copiar comandos</button></div>
  <h3 style="margin:22px 0 10px">Script reproducible</h3><pre class="code" id="pycode">${esc(pyCode())}</pre>`;
+}
+function cmdCode(){
+ const f=S.raw.name,q=v=>/[^\w.\-]/.test(v)?'"'+v.replace(/"/g,'\\"')+'"':v;
+ return`pip install "ddinsight[notebook,api] @ git+https://github.com/dodysalim/dodysalim.github.io.git#subdirectory=dd-insight"
+ddinsight proyecto ${q(f)}${S.target?' --objetivo '+q(S.target):' --objetivo ninguno'} --salida proyecto_${base()}`;
 }
 function pyCode(){
  const f=S.raw.name,drop=S.sug.filter(s=>S.sel.has(s.id)&&s.id.startsWith('drop:')).map(s=>s.id.slice(5)),t=S.target,cls=S.task==='cls',ex=S.R?S.R.D.excluded:[];
@@ -832,6 +839,7 @@ document.addEventListener('click',async e=>{
  if(id==='retrain'){ov.classList.add('on');await modelStage();render();ov.classList.remove('on');document.getElementById('modelo').scrollIntoView()}
  if(id==='dl-rep')save(`informe_${base()}.html`,reportHTML());
  if(id==='dl-csv')save(`${base()}_limpio.csv`,toCSV(S.T));
+ if(id==='dl-cmd'){const m=$('#dlmsg');try{await navigator.clipboard.writeText(cmdCode());m.className='msg';m.textContent='Comandos copiados.'}catch(err){const r=document.createRange();r.selectNodeContents($('#cmdcode'));getSelection().removeAllRanges();getSelection().addRange(r);m.className='msg';m.textContent='Seleccioné los comandos: cópialos con Ctrl+C.'}}
  if(id==='dl-py'){const m=$('#dlmsg');try{await navigator.clipboard.writeText(pyCode());m.className='msg';m.textContent='Código copiado.'}catch(err){const r=document.createRange();r.selectNodeContents($('#pycode'));getSelection().removeAllRanges();getSelection().addRange(r);m.className='msg';m.textContent='Seleccioné el código: cópialo con Ctrl+C.'}}
 });
 async function load(f){try{ov.classList.add('on');$('#ov-t').textContent='Leyendo '+f.name;prog(.02,'Leyendo el archivo');await tick();const T=await readFile(f);await start(T)}catch(err){ov.classList.remove('on');$('#lerr').textContent='No pude leer el archivo: '+(err.message||err)}}

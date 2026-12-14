@@ -1,0 +1,2 @@
+fecha,modelo,metrica_cv,cv_media,metricas_prueba,umbral,parametros,iteraciones,particion,huella_datos,segundos
+2026-12-14T14:39:36,Regresión logística,AUC,0.8083,"{""auc"": 0.82036, ""auc_pr"": 0.69158, ""f1"": 0.61878, ""recall"": 0.76712, ""precision"": 0.51852, ""exactitud_balanceada"": 0.72787, ""exactitud"": 0.7125, ""f1_macro"": 0.69401, ""brier"": 0.1828}",0.51,"{""C"": 0.07459}",12,aleatoria,b11d62563c5c,20.4
