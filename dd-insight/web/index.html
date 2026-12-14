@@ -760,10 +760,22 @@ const csvCell=v=>{const s=v??'';return/[",\n\r;]/.test(s)?'"'+String(s).replace(
 const toCSV=T=>'\uFEFF'+[T.cols,...T.rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
 const base=()=>S.raw.name.replace(/\.[^.]+$/,'').replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g,'_').slice(0,60)||'datos';
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+function blobSave(filename,data){
+ const tipo=/\.html?$/i.test(filename)?'text/html':/\.csv$/i.test(filename)?'text/csv':/\.py$/i.test(filename)?'text/x-python':'text/plain';
+ const url=URL.createObjectURL(new Blob([data],{type:tipo+';charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 async function save(filename,data){
  const m=$('#dlmsg');
- if(!DL){m.className='msg err';m.textContent='Esta vista no permite descargar archivos. Abre la herramienta en claude.ai desde un navegador para guardarlos.';return}
- try{await DL.save({filename,data});m.className='msg';m.textContent=`Listo: ${filename}`}catch(e){m.className='msg err';m.textContent=e&&e.code==='declined'?'Descarga cancelada.':e&&e.code==='rate_limited'?'Ya hay una descarga pendiente; inténtalo en un momento.':'No se pudo descargar el archivo en esta vista.'}
+ if(DL){
+  try{await DL.save({filename,data});m.className='msg';m.textContent=`Listo: ${filename}`;return}
+  catch(e){if(e&&e.code==='declined'){m.className='msg err';m.textContent='Descarga cancelada.';return}
+   if(e&&e.code==='rate_limited'){m.className='msg err';m.textContent='Ya hay una descarga pendiente; inténtalo en un momento.';return}}
+ }
+ try{blobSave(filename,data);m.className='msg';m.textContent=`Descargando ${filename}. Si no aparece, abre esta página en Chrome o Safari (no dentro de otra app).`}
+ catch(e){m.className='msg err';m.textContent='No se pudo descargar el archivo. Abre esta página en Chrome o Safari e inténtalo de nuevo.'}
 }
 
 /* ============ flujo ============ */
