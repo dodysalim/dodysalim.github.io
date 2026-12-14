@@ -120,7 +120,7 @@ svg .lb{fill:var(--soft);font:12px "Red Hat Text",sans-serif}
 .dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .dl .card p{color:var(--soft);font-size:15px;margin:6px 0 14px}
 .note{color:var(--mute);font-size:14px;margin-top:10px}
-.msg{min-height:1.5em;color:var(--teal);font-size:14px;margin-top:10px}
+.msg{min-height:1.5em;color:var(--teal);font-size:14px;margin-top:10px}.msg a{color:var(--yel);text-decoration:underline}
 .err{color:#ff9a87}
 #over{position:fixed;inset:0;z-index:50;background:rgba(7,14,38,.86);display:none;align-items:center;justify-content:center;padding:20px}
 #over.on{display:flex}
@@ -760,22 +760,35 @@ const csvCell=v=>{const s=v??'';return/[",\n\r;]/.test(s)?'"'+String(s).replace(
 const toCSV=T=>'\uFEFF'+[T.cols,...T.rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
 const base=()=>S.raw.name.replace(/\.[^.]+$/,'').replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g,'_').slice(0,60)||'datos';
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
-function blobSave(filename,data){
- const tipo=/\.html?$/i.test(filename)?'text/html':/\.csv$/i.test(filename)?'text/csv':/\.py$/i.test(filename)?'text/x-python':'text/plain';
- const url=URL.createObjectURL(new Blob([data],{type:tipo+';charset=utf-8'}));
+const tipoDe=f=>/\.html?$/i.test(f)?'text/html':/\.csv$/i.test(f)?'text/csv':/\.py$/i.test(f)?'text/x-python':'text/plain';
+function blobSave(url,filename){
  const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';
  document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function dlMsg(texto,url,err){
+ const m=$('#dlmsg');m.className=err?'msg err':'msg';m.textContent=texto;
+ if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Abrir el archivo en otra pestaña';m.append(' ',a)}
 }
 async function save(filename,data){
- const m=$('#dlmsg');
  if(DL){
-  try{await DL.save({filename,data});m.className='msg';m.textContent=`Listo: ${filename}`;return}
-  catch(e){if(e&&e.code==='declined'){m.className='msg err';m.textContent='Descarga cancelada.';return}
-   if(e&&e.code==='rate_limited'){m.className='msg err';m.textContent='Ya hay una descarga pendiente; inténtalo en un momento.';return}}
+  try{await DL.save({filename,data});dlMsg(`Listo: ${filename}`);return}
+  catch(e){if(e&&e.code==='declined'){dlMsg('Descarga cancelada.',null,true);return}
+   if(e&&e.code==='rate_limited'){dlMsg('Ya hay una descarga pendiente; inténtalo en un momento.',null,true);return}}
  }
- try{blobSave(filename,data);m.className='msg';m.textContent=`Descargando ${filename}. Si no aparece, abre esta página en Chrome o Safari (no dentro de otra app).`}
- catch(e){m.className='msg err';m.textContent='No se pudo descargar el archivo. Abre esta página en Chrome o Safari e inténtalo de nuevo.'}
+ const tipo=tipoDe(filename)+';charset=utf-8';
+ const blob=new Blob([data],{type:tipo});
+ const url=URL.createObjectURL(blob);
+ setTimeout(()=>URL.revokeObjectURL(url),600000);
+ const tactil=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ if(tactil&&navigator.canShare){
+  let file=null;try{file=new File([blob],filename,{type:tipo})}catch(e){}
+  if(file&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:filename});dlMsg(`Listo: elige dónde guardar ${filename}.`);return}
+   catch(e){if(e&&e.name==='AbortError'){dlMsg('Cancelaste el guardado. Si quieres, ábrelo aquí:',url);return}}
+  }
+ }
+ try{blobSave(url,filename);dlMsg(`Descargando ${filename}. Si no aparece en tus descargas, ábrelo aquí y guárdalo desde el navegador:`,url)}
+ catch(e){dlMsg('No se pudo descargar directamente. Ábrelo aquí y guárdalo desde el navegador:',url,true)}
 }
 
 /* ============ flujo ============ */
