@@ -144,6 +144,28 @@ ml/
 
 Usa `--sin-ml` para omitirlo o `--ml-rapido` para una búsqueda más corta.
 
+## Equipo de IA: ChatGPT y Gemini
+
+ChatGPT y Gemini trabajan como un equipo sobre tu proyecto:
+
+1. **Análisis independiente**: cada IA analiza el proyecto por su cuenta.
+2. **Revisión cruzada**: cada una revisa el análisis de la otra y señala cifras sin respaldo, omisiones y desacuerdos.
+3. **Informe final**: una de ellas une lo que está respaldado, corrige lo señalado y dice dónde no coincidieron. Incluye recomendaciones de negocio, próximos pasos y una sección para tu portafolio (descripción, publicación para LinkedIn y preguntas de entrevista).
+4. **Verificación automática**: DD Insight compara cada cifra del informe con tus resultados y lista las que no aparecen.
+
+```bash
+ddinsight ia --ayuda-claves                          # cómo conseguir las claves
+ddinsight ia proyecto_credito                        # informe en proyecto_credito/ia/
+ddinsight preguntar proyecto_credito "¿Qué provincia tiene la tasa de mora más alta?"
+ddinsight proyecto clientes.csv --objetivo mora --ia # todo de una vez
+```
+
+- **Claves**: `OPENAI_API_KEY` para ChatGPT y `GEMINI_API_KEY` para Gemini, como variables de entorno o en un archivo `.env` (los proyectos ya lo excluyen en `.gitignore`). Con una sola clave también funciona: esa IA se revisa a sí misma.
+- **Modelos**: por defecto usa el modelo de texto más nuevo que tu clave de OpenAI puede usar y el Gemini Flash estable más nuevo. Puedes elegir otro con `--modelo-chatgpt` o `--modelo-gemini`, y verlos todos con `ddinsight ia --modelos`.
+- **Privacidad**: las IAs reciben `ia/expediente.json`, un resumen con estadísticas, métricas y nombres de columnas, nunca filas. En `preguntar`, la IA pide consultas SQL que DD Insight corre en modo solo lectura (solo `SELECT`, una a la vez) y le envía esos resultados.
+- **Costo**: Gemini suele tener un plan gratuito con límites. La API de OpenAI se paga por uso, aparte de la suscripción de ChatGPT. `ia/registro_ia.json` guarda los tokens usados.
+- **En la web**: la sección «IA» hace lo mismo desde el navegador. Tus claves van directo a OpenAI y Google y solo se guardan si marcas «Recordar».
+
 ## Ejemplo incluido
 
 `ejemplos/clientes_credito_ejemplo.csv` es una cartera de crédito **inventada** de 1.215 filas con vacíos, duplicados y atípicos puestos a propósito. Con `mora` como objetivo, la regresión logística llega a un AUC de 0,82 en prueba y el puntaje de buró es la variable que más pesa.

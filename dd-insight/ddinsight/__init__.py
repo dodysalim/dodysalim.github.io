@@ -11,7 +11,7 @@ from . import exploracion, informe, limpieza, modelo
 from .datos import cargar, datos_ejemplo
 from .perfil import perfilar
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __all__ = ["analizar", "crear_proyecto", "cargar", "datos_ejemplo", "perfilar", "__version__"]
 
 

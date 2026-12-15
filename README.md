@@ -60,4 +60,4 @@ La página inicial destaca Cliente360, KrioMetrics y ConversaAI. El botón de de
 **KrioMetrics HTML:** [Español](https://dodysalim.github.io/refrigerant-gas-dashboard/web/?ui=es) · [English](https://dodysalim.github.io/refrigerant-gas-dashboard/web/?ui=en) · [Código](https://github.com/dodysalim/refrigerant-gas-dashboard). Incluye 55 fichas, calculadora P-T, comparador, ciclo y modelo estrella.
 
 
-**DD Insight:** [Herramienta en línea](https://dodysalim.github.io/dd-insight/) · [Código y guía](dd-insight/README.md). Sube un archivo de datos y genera limpieza, EDA, ETL a SQLite, reporte Excel, kit de Power BI, notebook y un proyecto de machine learning con API, pruebas y monitoreo.
+**DD Insight:** [Herramienta en línea](https://dodysalim.github.io/dd-insight/) · [Código y guía](dd-insight/README.md). Sube un archivo de datos y genera limpieza, EDA, ETL a SQLite, reporte Excel, kit de Power BI, notebook, un proyecto de machine learning con API, pruebas y monitoreo, y un equipo de IA con ChatGPT y Gemini que escribe el informe y responde preguntas sobre los datos.

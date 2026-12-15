@@ -100,6 +100,7 @@ def crear_proyecto(fuente: str | Path | pd.DataFrame, salida: str | Path = "proy
                                          rapido=ml_rapido, log=log)
     (raiz / "requirements.txt").write_text("pandas>=2.0\nnumpy>=1.24\nscikit-learn>=1.3\nmatplotlib>=3.7\n"
                                            "openpyxl>=3.1\njupyter\n", encoding="utf-8")
+    (raiz / ".gitignore").write_text(".env\n__pycache__/\n.ipynb_checkpoints/\n", encoding="utf-8")
     (raiz / "README.md").write_text(readme(cfg, res, calidad, oro, resultado_ml), encoding="utf-8")
     return {"carpeta": raiz, "config": cfg, "calidad": calidad, "resultado": res, "ml": resultado_ml}
 
@@ -303,5 +304,11 @@ def readme(cfg: dict, res: dict, calidad: dict, oro: dict, resultado_ml: dict | 
                    f"- Modelo elegido: **{mt['modelo']}**.",
                    *[f"- {k} en prueba: {mt['metricas_prueba'][k]:.3f}".replace(".", ",") for k in claves], "",
                    "Empieza por `ml/README_ML.md` y `ml/notebooks/modelado.ipynb`.", ""]
+    lineas += ["## 6. Equipo de IA (ChatGPT y Gemini)", "",
+               "Con tus claves en un archivo `.env` (`OPENAI_API_KEY` y/o `GEMINI_API_KEY`), desde esta carpeta:", "",
+               "```bash", "ddinsight ia .                                   # análisis, revisión cruzada e informe en ia/",
+               'ddinsight preguntar . "¿Qué segmento tiene la tasa más alta?"', "```", "",
+               "Las IAs reciben un resumen estadístico del proyecto, no las filas de tus datos, y DD Insight verifica "
+               "que las cifras del informe salgan de ese resumen. `.env` ya está en `.gitignore`.", ""]
     lineas += [f"Calidad de datos: {p0.calidad}/100 al inicio y {p.calidad}/100 después de la limpieza.", ""]
     return "\n".join(lineas)
